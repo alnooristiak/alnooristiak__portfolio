@@ -68,7 +68,7 @@ export function PortfolioShell({ data }: { data: PortfolioBundle }) {
     .sort((a, b) => a.display_order - b.display_order);
 
   return (
-    <div className="min-h-screen bg-grid-pattern bg-grid-24">
+    <div className="min-h-screen overflow-x-hidden bg-grid-pattern bg-grid-24">
       <ControlPlaneHeader
         fullName={settings.full_name}
         onOpenCli={() => setCliOpen(true)}
@@ -99,7 +99,7 @@ export function PortfolioShell({ data }: { data: PortfolioBundle }) {
 
         <section id="contact" className="py-10">
           <div className="grid gap-6 lg:grid-cols-12 items-start">
-            <div className="lg:col-span-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface/90 p-6 shadow-sm space-y-5">
+            <div className="lg:col-span-4 min-w-0 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface/90 p-5 sm:p-6 shadow-sm space-y-5">
               <div>
                 <p className="font-mono text-xs uppercase tracking-widest text-primary mb-2">
                   // 05. Direct Uplink
@@ -139,7 +139,7 @@ export function PortfolioShell({ data }: { data: PortfolioBundle }) {
               </div>
             </div>
 
-            <div className="lg:col-span-8">
+            <div className="lg:col-span-8 min-w-0">
               <DirectMessageForm />
             </div>
           </div>

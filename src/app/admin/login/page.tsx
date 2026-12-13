@@ -79,6 +79,12 @@ function LoginFormInner() {
     e.preventDefault();
     if (!factorId) return;
 
+    const cleanCode = totpCode.replace(/\D/g, "");
+    if (cleanCode.length !== 6) {
+      setError("Please enter a valid 6-digit numeric authenticator code.");
+      return;
+    }
+
     setLoading(true);
     setError("");
     const supabase = createClient();
@@ -95,7 +101,7 @@ function LoginFormInner() {
     const { error: verifyErr } = await supabase.auth.mfa.verify({
       factorId,
       challengeId: challengeData.id,
-      code: totpCode.trim(),
+      code: cleanCode,
     });
 
     if (verifyErr) {
@@ -104,13 +110,14 @@ function LoginFormInner() {
       return;
     }
 
+    await supabase.auth.refreshSession();
     router.push(redirectPath);
     router.refresh();
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-grid-pattern bg-grid-24 px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-7 shadow-xl">
+    <div className="min-h-screen overflow-x-hidden flex items-center justify-center bg-grid-pattern bg-grid-24 px-4 py-8 sm:py-12">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-5 sm:p-7 shadow-xl">
         <Link
           href="/"
           className="inline-flex items-center gap-1.5 font-mono text-xs text-slate-500 hover:text-primary mb-5"

@@ -138,13 +138,13 @@ export function PipelineArchitecture({
             {summarySection?.title || "Medallion Lakehouse & MLOps Topology"}
           </h2>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto pb-1 max-w-full">
           {sorted.map((n) => (
             <button
               key={n.id}
               type="button"
               onClick={() => setSelectedId(n.id)}
-              className={`rounded-lg border px-2.5 py-1 font-mono text-xs transition-colors ${
+              className={`shrink-0 rounded-lg border px-2.5 py-1 font-mono text-xs transition-colors ${
                 selectedRecord?.id === n.id
                   ? "border-primary bg-primary/15 text-primary font-semibold"
                   : "border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-primary/50"
@@ -165,7 +165,7 @@ export function PipelineArchitecture({
 
       <div className="grid gap-5 lg:grid-cols-12">
         {/* React Flow Canvas */}
-        <div className="lg:col-span-7 h-[390px] sm:h-[430px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 overflow-hidden shadow-sm">
+        <div className="lg:col-span-7 min-w-0 h-[300px] sm:h-[430px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 overflow-hidden shadow-sm">
           <ReactFlow
             nodes={rfNodes}
             edges={rfEdges}
@@ -183,7 +183,7 @@ export function PipelineArchitecture({
         </div>
 
         {/* Node Telemetry & Code Inspector */}
-        <div className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface/95 p-5 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-5 min-w-0 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface/95 p-4 sm:p-5 shadow-sm flex flex-col justify-between">
           {selectedRecord ? (
             <div className="space-y-4">
               <div className="flex items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
@@ -212,7 +212,7 @@ export function PipelineArchitecture({
                 }}
               />
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {selectedRecord.metrics.map((m) => (
                   <div
                     key={m.label}

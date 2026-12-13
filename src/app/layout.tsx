@@ -103,14 +103,14 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${fontClasses} ${defaultDark ? "dark" : ""}`}
+      className={`${fontClasses} ${defaultDark ? "dark" : ""} overflow-x-hidden`}
       style={cssVars as CSSProperties}
       suppressHydrationWarning
     >
       <head>
         <JsonLd data={structuredData} />
       </head>
-      <body className="min-h-screen antialiased selection:bg-primary/30 selection:text-white">
+      <body className="min-h-screen overflow-x-hidden antialiased selection:bg-primary/30 selection:text-white">
         <ThemeProvider initialTheme={settings.theme_config}>
           <TrafficTracker />
           {children}

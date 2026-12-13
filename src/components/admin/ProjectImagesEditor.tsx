@@ -141,8 +141,8 @@ export function ProjectImagesEditor({
       </div>
 
       {/* Upload or Paste URL */}
-      <div className="grid gap-2 sm:grid-cols-12 items-center">
-        <label className="sm:col-span-4 inline-flex items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-mono text-xs cursor-pointer hover:border-primary">
+      <div className="grid gap-2 grid-cols-1 sm:grid-cols-12 items-center">
+        <label className="sm:col-span-4 w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-mono text-xs cursor-pointer hover:border-primary">
           <ImagePlus className="h-3.5 w-3.5 text-primary" />
           <span>{uploading ? "Uploading..." : "Upload Images"}</span>
           <input
@@ -161,19 +161,19 @@ export function ProjectImagesEditor({
           value={urlInput}
           onChange={(e) => setUrlInput(e.target.value)}
           placeholder="Or paste image URL (https://...)"
-          className="sm:col-span-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 font-mono text-xs"
+          className="sm:col-span-4 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 font-mono text-xs"
         />
         <input
           value={altInput}
           onChange={(e) => setAltInput(e.target.value)}
           placeholder="Image alt text (optional)"
-          className="sm:col-span-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 font-mono text-xs"
+          className="sm:col-span-3 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 font-mono text-xs"
         />
         <button
           type="button"
           onClick={handleAddUrl}
           disabled={!urlInput.trim() || safeImages.length >= MAX_PROJECT_IMAGES}
-          className="sm:col-span-1 rounded-lg bg-primary px-2.5 py-2 font-mono text-xs text-white disabled:opacity-40"
+          className="sm:col-span-1 w-full rounded-lg bg-primary px-2.5 py-2 font-mono text-xs text-white disabled:opacity-40"
         >
           Add
         </button>

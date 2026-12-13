@@ -469,7 +469,7 @@ export function CmsTab({
             className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-5 space-y-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex-1 min-w-[220px] space-y-1.5">
+              <div className="flex-1 min-w-0 sm:min-w-[220px] space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-[11px] text-slate-500">
                     key: {sec.section_key}
@@ -638,7 +638,7 @@ export function CmsTab({
                     )
                   )
                 }
-                className="flex-1 min-w-[240px] rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-1.5 text-sm font-semibold"
+                className="flex-1 min-w-0 sm:min-w-[240px] w-full sm:w-auto rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-1.5 text-sm font-semibold"
               />
               <div className="flex items-center gap-2">
                 <button

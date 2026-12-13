@@ -187,19 +187,19 @@ export function CliTerminalModal({
         className="w-full max-w-3xl rounded-2xl border border-slate-700 bg-slate-950 text-slate-100 shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-4 py-3">
-          <div className="flex items-center gap-2 font-mono text-xs text-slate-300">
-            <Terminal className="h-4 w-4 text-accent" />
-            <span>al-noor-istiak@azure-ctrl-plane:~</span>
+        <div className="flex items-center justify-between gap-2 border-b border-slate-800 bg-slate-900 px-3 sm:px-4 py-3">
+          <div className="flex items-center gap-2 font-mono text-[11px] sm:text-xs text-slate-300 min-w-0">
+            <Terminal className="h-4 w-4 shrink-0 text-accent" />
+            <span className="truncate">al-noor-istiak@azure-ctrl-plane:~</span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {["whoami", "skills", "projects", "gallery", "socials"].map(
               (quick) => (
                 <button
                   key={quick}
                   type="button"
                   onClick={() => execute(quick)}
-                  className="hidden sm:inline-block rounded border border-slate-700 bg-slate-800/80 px-2 py-0.5 font-mono text-[10px] text-slate-300 hover:border-primary hover:text-white"
+                  className="hidden md:inline-block rounded border border-slate-700 bg-slate-800/80 px-2 py-0.5 font-mono text-[10px] text-slate-300 hover:border-primary hover:text-white"
                 >
                   {quick}
                 </button>
@@ -216,7 +216,23 @@ export function CliTerminalModal({
           </div>
         </div>
 
-        <div className="h-80 overflow-y-auto p-4 font-mono text-xs sm:text-sm space-y-3">
+        {/* Mobile Quick-Command Strip */}
+        <div className="flex md:hidden items-center gap-1.5 overflow-x-auto border-b border-slate-800 bg-slate-900/60 px-3 py-2">
+          {["whoami", "skills", "projects", "gallery", "socials"].map(
+            (quick) => (
+              <button
+                key={quick}
+                type="button"
+                onClick={() => execute(quick)}
+                className="shrink-0 rounded border border-slate-700 bg-slate-800/80 px-2.5 py-1 font-mono text-[11px] text-slate-300 hover:border-primary hover:text-white"
+              >
+                {quick}
+              </button>
+            )
+          )}
+        </div>
+
+        <div className="h-64 sm:h-80 overflow-y-auto p-3 sm:p-4 font-mono text-xs sm:text-sm space-y-3">
           {history.map((entry) => (
             <div key={entry.id} className="space-y-1">
               {entry.command && (
@@ -229,10 +245,10 @@ export function CliTerminalModal({
                   key={i}
                   className={
                     entry.tone === "error"
-                      ? "text-rose-400 whitespace-pre-wrap"
+                      ? "text-rose-400 whitespace-pre-wrap break-words"
                       : entry.tone === "accent"
-                      ? "text-emerald-300 whitespace-pre-wrap"
-                      : "text-slate-300 whitespace-pre-wrap"
+                      ? "text-emerald-300 whitespace-pre-wrap break-words"
+                      : "text-slate-300 whitespace-pre-wrap break-words"
                   }
                 >
                   {line}

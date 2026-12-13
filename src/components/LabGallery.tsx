@@ -13,12 +13,12 @@ import {
 import type { GalleryImage } from "@/types/database";
 
 const BENTO_SPANS = [
-  "col-span-2 row-span-2",
-  "col-span-1 row-span-1",
-  "col-span-1 row-span-2",
-  "col-span-1 row-span-1",
-  "col-span-2 row-span-1",
-  "col-span-1 row-span-1",
+  "sm:col-span-2 sm:row-span-2",
+  "sm:col-span-1 sm:row-span-1",
+  "sm:col-span-1 sm:row-span-2",
+  "sm:col-span-1 sm:row-span-1",
+  "sm:col-span-2 sm:row-span-1",
+  "sm:col-span-1 sm:row-span-1",
 ];
 
 export function LabGallery({
@@ -141,7 +141,7 @@ export function LabGallery({
 
       {galleryMode === "bento_pure" ? (
         /* Pure Visual Asymmetric Bento Grid — 100% text-free UI, SEO alt preserved on <img> */
-        <div className="grid grid-cols-2 md:grid-cols-4 auto-rows-[170px] sm:auto-rows-[210px] gap-3.5 sm:gap-4 grid-flow-dense">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 auto-rows-[200px] sm:auto-rows-[210px] gap-3.5 sm:gap-4 grid-flow-dense">
           {filtered.map((img, idx) => {
             const spanClass = BENTO_SPANS[idx % BENTO_SPANS.length];
             return (

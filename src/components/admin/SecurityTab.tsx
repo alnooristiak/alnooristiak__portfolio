@@ -68,7 +68,7 @@ export function SecurityTab({
   onNotify: (msg: string, isError?: boolean) => void;
 }) {
   const [factors, setFactors] = useState<TotpFactor[]>([]);
-  const [qrSvg, setQrSvg] = useState<string>("");
+  const [qrCode, setQrCode] = useState<string>("");
   const [secret, setSecret] = useState<string>("");
   const [pendingFactorId, setPendingFactorId] = useState<string>("");
   const [verifyCode, setVerifyCode] = useState<string>("");
@@ -83,7 +83,10 @@ export function SecurityTab({
   const loadFactors = async () => {
     const supabase = createClient();
     const { data } = await supabase.auth.mfa.listFactors();
-    setFactors((data?.totp as TotpFactor[]) || []);
+    const verifiedOnly = ((data?.totp as TotpFactor[]) || []).filter(
+      (f) => f.status === "verified"
+    );
+    setFactors(verifiedOnly);
   };
 
   useEffect(() => {
@@ -115,9 +118,24 @@ export function SecurityTab({
   const startEnrollTotp = async () => {
     setBusy(true);
     const supabase = createClient();
+
+    // Unenroll any leftover unverified TOTP factors so stale secrets never conflict
+    const { data: existingData } = await supabase.auth.mfa.listFactors();
+    const allFactors = [
+      ...((existingData?.all as Array<TotpFactor & { factor_type?: string }>) || []),
+      ...((existingData?.totp as Array<TotpFactor & { factor_type?: string }>) || []),
+    ];
+    const seenIds = new Set<string>();
+    for (const f of allFactors) {
+      if (f.id && f.status === "unverified" && !seenIds.has(f.id)) {
+        seenIds.add(f.id);
+        await supabase.auth.mfa.unenroll({ factorId: f.id });
+      }
+    }
+
     const { data, error } = await supabase.auth.mfa.enroll({
       factorType: "totp",
-      friendlyName: "Admin Authenticator",
+      friendlyName: `Admin Authenticator ${new Date().toISOString().slice(11, 19)}`,
     });
     setBusy(false);
 
@@ -127,28 +145,51 @@ export function SecurityTab({
     }
 
     setPendingFactorId(data.id);
-    setQrSvg(data.totp.qr_code);
+    setQrCode(data.totp.qr_code);
     setSecret(data.totp.secret);
+    setVerifyCode("");
   };
 
-  const verifyEnrollment = async (e: React.FormEvent) => {
+  const handleVerifyTotp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!pendingFactorId) return;
 
-    setBusy(true);
-    const supabase = createClient();
-    const { error } = await supabase.auth.mfa.challengeAndVerify({
-      factorId: pendingFactorId,
-      code: verifyCode.trim(),
-    });
-    setBusy(false);
-
-    if (error) {
-      onNotify(error.message, true);
+    const cleanCode = verifyCode.replace(/\D/g, "");
+    if (cleanCode.length !== 6) {
+      onNotify("Enter a valid 6-digit numeric TOTP code.", true);
       return;
     }
 
-    setQrSvg("");
+    setBusy(true);
+    const supabase = createClient();
+
+    const { data: challengeData, error: challengeErr } =
+      await supabase.auth.mfa.challenge({ factorId: pendingFactorId });
+
+    if (challengeErr || !challengeData) {
+      setBusy(false);
+      onNotify(
+        challengeErr?.message || "Failed to start 2FA verification challenge.",
+        true
+      );
+      return;
+    }
+
+    const { error: verifyErr } = await supabase.auth.mfa.verify({
+      factorId: pendingFactorId,
+      challengeId: challengeData.id,
+      code: cleanCode,
+    });
+
+    if (verifyErr) {
+      setBusy(false);
+      onNotify(verifyErr.message, true);
+      return;
+    }
+
+    await supabase.auth.refreshSession();
+    setBusy(false);
+    setQrCode("");
     setSecret("");
     setPendingFactorId("");
     setVerifyCode("");
@@ -285,7 +326,7 @@ export function SecurityTab({
   return (
     <div className="space-y-6">
       {/* 1. Admin Access & Role Management */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-6 space-y-5">
+      <div className="min-w-0 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-4 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
@@ -531,43 +572,56 @@ export function SecurityTab({
           </div>
         )}
 
-        {qrSvg && (
+        {qrCode && (
           <form
-            onSubmit={verifyEnrollment}
-            className="rounded-xl border border-primary/40 bg-slate-950 p-5 space-y-4 text-slate-100"
+            onSubmit={handleVerifyTotp}
+            className="rounded-xl border border-primary/40 bg-slate-950 p-4 sm:p-5 space-y-4 text-slate-100"
           >
             <div className="font-mono text-xs text-sky-300">
               Scan this QR code with your authenticator app, then enter the 6-digit code:
             </div>
-            <div className="flex flex-wrap items-center gap-6">
-              <div
-                className="rounded-xl bg-white p-3 w-44 h-44 flex items-center justify-center"
-                dangerouslySetInnerHTML={{ __html: qrSvg }}
-              />
-              <div className="space-y-3 flex-1 min-w-[220px]">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-6">
+              <div className="rounded-xl bg-white p-3 w-[204px] h-[204px] shrink-0 flex items-center justify-center self-center sm:self-start">
+                {qrCode.startsWith("<svg") ? (
+                  <div
+                    className="w-[180px] h-[180px]"
+                    dangerouslySetInnerHTML={{ __html: qrCode }}
+                  />
+                ) : (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={qrCode}
+                    alt="2FA TOTP QR Code"
+                    width={180}
+                    height={180}
+                    className="h-[180px] w-[180px] object-contain"
+                  />
+                )}
+              </div>
+              <div className="space-y-3 flex-1 min-w-0">
                 <div className="font-mono text-[11px] text-slate-400">
                   Manual Setup Secret:
-                  <div className="mt-1 rounded bg-slate-900 px-3 py-1.5 text-emerald-300 select-all">
+                  <div className="mt-1 rounded bg-slate-900 px-3 py-1.5 text-emerald-300 select-all break-all">
                     {secret}
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-col xs:flex-row sm:flex-row items-stretch sm:items-center gap-2">
                   <input
                     type="text"
                     inputMode="numeric"
-                    maxLength={6}
+                    maxLength={8}
                     required
                     value={verifyCode}
                     onChange={(e) => setVerifyCode(e.target.value)}
                     placeholder="000000"
-                    className="w-36 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-center tracking-widest text-white"
+                    className="w-full sm:w-40 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-center tracking-widest text-white"
                   />
                   <button
                     type="submit"
                     disabled={busy}
-                    className="rounded-xl bg-accent px-4 py-2 font-mono text-xs font-semibold text-slate-950"
+                    className="w-full sm:w-auto rounded-xl bg-accent px-4 py-2 font-mono text-xs font-semibold text-slate-950"
                   >
-                    Verify &amp; Activate
+                    {busy ? "Verifying..." : "Verify & Activate"}
                   </button>
                 </div>
               </div>

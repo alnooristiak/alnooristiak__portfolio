@@ -228,12 +228,12 @@ export function SkillsManagerTab({
             value={newCategoryName}
             onChange={(e) => setNewCategoryName(e.target.value)}
             placeholder="New category name (e.g. MLOps & Observability)"
-            className="flex-1 min-w-[240px] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2 text-sm"
+            className="w-full sm:flex-1 min-w-0 sm:min-w-[240px] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2 text-sm"
           />
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 font-mono text-xs font-semibold text-white hover:opacity-90"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 font-mono text-xs font-semibold text-white hover:opacity-90"
           >
             <Plus className="h-3.5 w-3.5" /> Add Category
           </button>
@@ -249,7 +249,7 @@ export function SkillsManagerTab({
               className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-5 space-y-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 flex-1 min-w-[240px]">
+                <div className="flex items-center gap-2 flex-1 min-w-0 sm:min-w-[240px]">
                   <button
                     type="button"
                     disabled={idx === 0}
@@ -360,7 +360,7 @@ export function SkillsManagerTab({
                     })
                   }
                   placeholder="Add skill (e.g. Kubernetes, PySpark, Linux)"
-                  className="flex-1 min-w-[200px] rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-1.5 font-mono text-xs"
+                  className="w-full sm:flex-1 min-w-0 sm:min-w-[200px] rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-1.5 font-mono text-xs"
                 />
                 <input
                   value={draft.tag}
@@ -371,12 +371,12 @@ export function SkillsManagerTab({
                     })
                   }
                   placeholder="Tag (optional, e.g. Core)"
-                  className="w-40 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-1.5 font-mono text-xs"
+                  className="w-full sm:w-40 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-1.5 font-mono text-xs"
                 />
                 <button
                   type="button"
                   onClick={() => addSkillToCategory(cat.id)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-xs text-primary hover:bg-primary/20"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1 rounded-lg border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-xs text-primary hover:bg-primary/20"
                 >
                   <Plus className="h-3.5 w-3.5" /> Add Skill
                 </button>

@@ -8,12 +8,12 @@ import { useThemeEngine } from "@/components/ThemeProvider";
 import type { GalleryImage, SiteSettings } from "@/types/database";
 
 const BENTO_SPANS = [
-  "col-span-2 row-span-2",
-  "col-span-1 row-span-1",
-  "col-span-1 row-span-2",
-  "col-span-1 row-span-1",
-  "col-span-2 row-span-1",
-  "col-span-1 row-span-1",
+  "sm:col-span-2 sm:row-span-2",
+  "sm:col-span-1 sm:row-span-1",
+  "sm:col-span-1 sm:row-span-2",
+  "sm:col-span-1 sm:row-span-1",
+  "sm:col-span-2 sm:row-span-1",
+  "sm:col-span-1 sm:row-span-1",
 ];
 
 export function PureGalleryView({
@@ -68,7 +68,7 @@ export function PureGalleryView({
     lightboxIndex !== null ? sortedImages[lightboxIndex] : null;
 
   return (
-    <div className="min-h-screen bg-grid-pattern bg-grid-24">
+    <div className="min-h-screen overflow-x-hidden bg-grid-pattern bg-grid-24">
       <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-canvas/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
           <Link
@@ -105,7 +105,7 @@ export function PureGalleryView({
             No photos published in gallery yet.
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-4 auto-rows-[180px] sm:auto-rows-[230px] gap-3.5 sm:gap-4 grid-flow-dense">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 auto-rows-[210px] sm:auto-rows-[230px] gap-3.5 sm:gap-4 grid-flow-dense">
             {sortedImages.map((img, idx) => {
               const spanClass = BENTO_SPANS[idx % BENTO_SPANS.length];
               return (

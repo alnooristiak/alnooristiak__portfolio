@@ -344,7 +344,7 @@ export function SocialLinksTab({
               </span>
             </div>
 
-            <div className="grid gap-2 sm:grid-cols-4 flex-1">
+            <div className="grid gap-2 grid-cols-1 sm:grid-cols-4 flex-1 min-w-0">
               <input
                 value={item.platform}
                 onChange={(e) =>

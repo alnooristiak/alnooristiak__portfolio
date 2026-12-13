@@ -141,20 +141,20 @@ export function AdminDashboardClient({
   ];
 
   return (
-    <div className="min-h-screen bg-grid-pattern bg-grid-24 pb-16">
+    <div className="min-h-screen overflow-x-hidden bg-grid-pattern bg-grid-24 pb-16">
       <header className="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-canvas/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 border border-primary/40 text-primary font-mono text-xs font-bold">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-3 py-3 sm:px-6">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/15 border border-primary/40 text-primary font-mono text-xs font-bold">
               CMS
             </span>
-            <div>
-              <div className="text-sm font-bold text-slate-900 dark:text-white">
+            <div className="min-w-0">
+              <div className="truncate text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                 Control Plane Admin Dashboard
               </div>
-              <div className="font-mono text-[11px] text-slate-500 flex items-center gap-2">
-                <span>
-                  {userEmail || "Preview Mode (Supabase Not Connected)"}
+              <div className="font-mono text-[10px] sm:text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5">
+                <span className="truncate max-w-[160px] sm:max-w-none">
+                  {userEmail || "Preview Mode"}
                 </span>
                 <span className="rounded bg-primary/15 border border-primary/30 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-primary">
                   {currentAdminRole === "root"
@@ -186,7 +186,7 @@ export function AdminDashboardClient({
         </div>
       </header>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-6 space-y-6">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 pt-5 sm:pt-6 space-y-5 sm:space-y-6 min-w-0">
         {!supabaseConnected && (
           <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 font-mono text-xs text-amber-300">
             Supabase is not connected yet. Add{" "}
@@ -208,7 +208,7 @@ export function AdminDashboardClient({
           </div>
         )}
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto pb-2 -mx-1 px-1">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -217,7 +217,7 @@ export function AdminDashboardClient({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 font-mono text-xs transition-colors ${
+                className={`shrink-0 inline-flex items-center gap-2 rounded-xl border px-3 py-2 font-mono text-xs transition-colors ${
                   active
                     ? "border-primary bg-primary text-white font-semibold"
                     : "border-slate-300 dark:border-slate-700 bg-white dark:bg-surface text-slate-700 dark:text-slate-300 hover:border-primary/60"
