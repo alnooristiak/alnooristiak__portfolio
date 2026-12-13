@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import {
   CheckCircle2,
+  Compass,
   Download,
   Globe,
   Inbox,
@@ -12,11 +13,33 @@ import {
   Trash2,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { classifyTrafficSource } from "@/lib/traffic-source";
 import type {
   ContactMessage,
   NewsletterSubscriber,
   VisitorLog,
 } from "@/types/database";
+
+function getSourceBadgeClass(source: string): string {
+  switch (source) {
+    case "Google Search":
+      return "border-sky-500/40 bg-sky-500/10 text-sky-400";
+    case "LinkedIn":
+      return "border-blue-500/40 bg-blue-500/10 text-blue-400";
+    case "GitHub":
+      return "border-purple-500/40 bg-purple-500/10 text-purple-300";
+    case "Facebook":
+      return "border-indigo-500/40 bg-indigo-500/10 text-indigo-400";
+    case "Instagram":
+      return "border-pink-500/40 bg-pink-500/10 text-pink-400";
+    case "X (Twitter)":
+      return "border-slate-500/40 bg-slate-500/15 text-slate-300";
+    case "Direct":
+      return "border-emerald-500/40 bg-emerald-500/10 text-accent";
+    default:
+      return "border-amber-500/40 bg-amber-500/10 text-amber-300";
+  }
+}
 
 export function AnalyticsTab({
   subscribers,
@@ -56,6 +79,22 @@ export function AnalyticsTab({
       counts.set(key, (counts.get(key) || 0) + 1);
     }
     return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+  }, [visitorLogs]);
+
+  const sourceStats = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const log of visitorLogs) {
+      const key = classifyTrafficSource(log.referrer || "", log.path || "");
+      counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    const total = visitorLogs.length || 1;
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([source, count]) => ({
+        source,
+        count,
+        pct: Math.round((count / total) * 100),
+      }));
   }, [visitorLogs]);
 
   const exportCsv = () => {
@@ -222,6 +261,13 @@ export function AnalyticsTab({
                       <span className="text-sm font-bold text-slate-900 dark:text-white">
                         {msg.subject || "Portfolio Direct Inquiry"}
                       </span>
+                      <span
+                        className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold ${getSourceBadgeClass(
+                          msg.traffic_source || "Direct"
+                        )}`}
+                      >
+                        Source: {msg.traffic_source || "Direct"}
+                      </span>
                     </div>
                     <div className="mt-0.5 font-mono text-xs text-slate-500">
                       From: <span className="text-slate-700 dark:text-slate-200">{msg.name}</span> ·{" "}
@@ -275,8 +321,44 @@ export function AnalyticsTab({
         )}
       </div>
 
-      {/* Country & Device Breakdown */}
-      <div className="grid gap-5 md:grid-cols-2">
+      {/* Top Traffic Sources, Country & Device Breakdown */}
+      <div className="grid gap-5 md:grid-cols-3">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-5">
+          <h3 className="font-mono text-xs font-semibold uppercase text-primary mb-3 flex items-center gap-1.5">
+            <Compass className="h-3.5 w-3.5" /> Top Traffic Sources
+          </h3>
+          {sourceStats.length === 0 ? (
+            <p className="font-mono text-xs text-slate-500">
+              No source attribution data yet.
+            </p>
+          ) : (
+            <div className="space-y-2.5">
+              {sourceStats.map(({ source, count, pct }) => (
+                <div key={source} className="space-y-1 font-mono text-xs">
+                  <div className="flex items-center justify-between">
+                    <span
+                      className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${getSourceBadgeClass(
+                        source
+                      )}`}
+                    >
+                      {source}
+                    </span>
+                    <span className="text-slate-600 dark:text-slate-300 font-bold">
+                      {count} ({pct}%)
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-primary"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-5">
           <h3 className="font-mono text-xs font-semibold uppercase text-primary mb-3">
             Visitor Countries (Vercel Edge Geo)
@@ -402,30 +484,42 @@ export function AnalyticsTab({
                 <th className="py-2 pr-3">Country / City</th>
                 <th className="py-2 pr-3">Device / Browser</th>
                 <th className="py-2 pr-3">Path</th>
-                <th className="py-2">Referrer</th>
+                <th className="py-2">Traffic Source</th>
               </tr>
             </thead>
             <tbody>
-              {visitorLogs.slice(0, 30).map((log) => (
-                <tr
-                  key={log.id}
-                  className="border-b border-slate-100 dark:border-slate-800/70"
-                >
-                  <td className="py-2 pr-3 text-slate-500 whitespace-nowrap">
-                    {new Date(log.visited_at).toLocaleString()}
-                  </td>
-                  <td className="py-2 pr-3">
-                    {log.country} · {log.city}
-                  </td>
-                  <td className="py-2 pr-3">
-                    {log.device_type} ({log.browser} / {log.os})
-                  </td>
-                  <td className="py-2 pr-3 text-primary">{log.path}</td>
-                  <td className="py-2 text-slate-500 truncate max-w-[200px]">
-                    {log.referrer}
-                  </td>
-                </tr>
-              ))}
+              {visitorLogs.slice(0, 30).map((log) => {
+                const cleanSource = classifyTrafficSource(
+                  log.referrer || "",
+                  log.path || ""
+                );
+                return (
+                  <tr
+                    key={log.id}
+                    className="border-b border-slate-100 dark:border-slate-800/70"
+                  >
+                    <td className="py-2 pr-3 text-slate-500 whitespace-nowrap">
+                      {new Date(log.visited_at).toLocaleString()}
+                    </td>
+                    <td className="py-2 pr-3">
+                      {log.country} · {log.city}
+                    </td>
+                    <td className="py-2 pr-3">
+                      {log.device_type} ({log.browser} / {log.os})
+                    </td>
+                    <td className="py-2 pr-3 text-primary">{log.path}</td>
+                    <td className="py-2">
+                      <span
+                        className={`inline-block rounded border px-2 py-0.5 text-[10px] font-semibold ${getSourceBadgeClass(
+                          cleanSource
+                        )}`}
+                      >
+                        {cleanSource}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
               {visitorLogs.length === 0 && (
                 <tr>
                   <td colSpan={5} className="py-4 text-center text-slate-500">

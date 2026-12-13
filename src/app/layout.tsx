@@ -7,6 +7,7 @@ import { buildStructuredData, getSiteUrl, stripHtml, toAbsoluteUrl } from "@/lib
 import { buildThemeCssVariables } from "@/lib/theme";
 import { JsonLd } from "@/components/JsonLd";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { TrafficTracker } from "@/components/TrafficTracker";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings, sections } = await getPortfolioData();
@@ -111,6 +112,7 @@ export default async function RootLayout({
       </head>
       <body className="min-h-screen antialiased selection:bg-primary/30 selection:text-white">
         <ThemeProvider initialTheme={settings.theme_config}>
+          <TrafficTracker />
           {children}
         </ThemeProvider>
       </body>

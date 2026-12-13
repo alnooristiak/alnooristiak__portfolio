@@ -3,6 +3,7 @@ import {
   createServerSupabaseClient,
   isServerSupabaseConfigured,
 } from "@/lib/supabase/server";
+import { classifyTrafficSource } from "@/lib/traffic-source";
 
 export async function POST(request: Request) {
   try {
@@ -11,6 +12,10 @@ export async function POST(request: Request) {
     const email = String(body?.email || "").trim().toLowerCase();
     const subject = String(body?.subject || "").trim().slice(0, 180);
     const message = String(body?.message || "").trim().slice(0, 4000);
+    const rawTrafficSource = String(body?.traffic_source || "").trim();
+    const traffic_source = rawTrafficSource
+      ? classifyTrafficSource(rawTrafficSource, "")
+      : classifyTrafficSource(request.headers.get("referer") || "", "");
 
     if (name.length < 2) {
       return NextResponse.json(
@@ -49,6 +54,7 @@ export async function POST(request: Request) {
       email,
       subject: subject || "Portfolio Direct Inquiry",
       message,
+      traffic_source,
     });
 
     if (error) {

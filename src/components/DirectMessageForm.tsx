@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { MessageSquare, Send } from "lucide-react";
+import { getStoredTrafficSource } from "@/components/TrafficTracker";
+import { classifyTrafficSource } from "@/lib/traffic-source";
 
 export function DirectMessageForm() {
   const [name, setName] = useState("");
@@ -19,10 +21,25 @@ export function DirectMessageForm() {
     setFeedback("");
 
     try {
+      const storedSource = getStoredTrafficSource();
+      const traffic_source =
+        storedSource && storedSource !== "Direct"
+          ? storedSource
+          : classifyTrafficSource(
+              typeof document !== "undefined" ? document.referrer : "",
+              typeof window !== "undefined" ? window.location.href : ""
+            );
+
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, subject, message }),
+        body: JSON.stringify({
+          name,
+          email,
+          subject,
+          message,
+          traffic_source,
+        }),
       });
       const data = await res.json();
 

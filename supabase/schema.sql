@@ -156,9 +156,12 @@ CREATE TABLE IF NOT EXISTS public.contact_messages (
   email TEXT NOT NULL,
   subject TEXT NOT NULL DEFAULT '',
   message TEXT NOT NULL,
+  traffic_source TEXT NOT NULL DEFAULT 'Direct',
   is_read BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE public.contact_messages ADD COLUMN IF NOT EXISTS traffic_source TEXT DEFAULT 'Direct';
 
 -- 10. Categorized Skills & Tech Stack Matrix
 CREATE TABLE IF NOT EXISTS public.skill_categories (
