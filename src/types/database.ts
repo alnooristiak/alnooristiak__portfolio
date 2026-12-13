@@ -139,3 +139,42 @@ export type VisitorLog = {
   ip_hash: string;
   visited_at: string;
 };
+
+export type ContactMessage = {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  is_read: boolean;
+  created_at: string;
+};
+
+export type SkillItem = {
+  name: string;
+  tag?: string;
+};
+
+export type SkillCategoryRecord = {
+  id: string;
+  category_key: string;
+  category_name: string;
+  skills: SkillItem[];
+  sort_order: number;
+  created_at?: string;
+  updated_at?: string;
+};
+
+export type CredentialKind = "education" | "certification" | "leadership";
+
+export type CredentialRecord = {
+  id: string;
+  kind: CredentialKind;
+  title: string;
+  organization: string;
+  period: string;
+  highlight: string;
+  sort_order: number;
+  created_at?: string;
+  updated_at?: string;
+};

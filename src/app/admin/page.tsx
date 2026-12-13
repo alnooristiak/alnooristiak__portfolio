@@ -5,7 +5,11 @@ import {
   isServerSupabaseConfigured,
 } from "@/lib/supabase/server";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
-import type { NewsletterSubscriber, VisitorLog } from "@/types/database";
+import type {
+  ContactMessage,
+  NewsletterSubscriber,
+  VisitorLog,
+} from "@/types/database";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +17,7 @@ export default async function AdminPage() {
   const bundle = await getPortfolioData();
   let userEmail = "";
   let subscribers: NewsletterSubscriber[] = [];
+  let contactMessages: ContactMessage[] = [];
   let visitorLogs: VisitorLog[] = [];
 
   if (isServerSupabaseConfigured()) {
@@ -27,11 +32,15 @@ export default async function AdminPage() {
 
     userEmail = user.email || "";
 
-    const [subsRes, logsRes] = await Promise.all([
+    const [subsRes, msgsRes, logsRes] = await Promise.all([
       supabase
         .from("newsletter_subscribers")
         .select("*")
         .order("subscribed_at", { ascending: false }),
+      supabase
+        .from("contact_messages")
+        .select("*")
+        .order("created_at", { ascending: false }),
       supabase
         .from("visitor_logs")
         .select("*")
@@ -40,6 +49,7 @@ export default async function AdminPage() {
     ]);
 
     subscribers = (subsRes.data as NewsletterSubscriber[]) || [];
+    contactMessages = (msgsRes.data as ContactMessage[]) || [];
     visitorLogs = (logsRes.data as VisitorLog[]) || [];
   }
 
@@ -53,7 +63,10 @@ export default async function AdminPage() {
       initialProjects={bundle.projects}
       initialGallery={bundle.galleryImages}
       initialSocialLinks={bundle.socialLinks}
+      initialSkillCategories={bundle.skillCategories}
+      initialCredentials={bundle.credentials}
       initialSubscribers={subscribers}
+      initialContactMessages={contactMessages}
       initialVisitorLogs={visitorLogs}
     />
   );

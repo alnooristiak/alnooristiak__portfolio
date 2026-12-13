@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   BarChart3,
+  Cpu,
   ExternalLink,
   FileText,
   Image as ImageIcon,
@@ -20,18 +21,29 @@ import { ThemeCustomizerTab } from "@/components/admin/ThemeCustomizerTab";
 import { AnalyticsTab } from "@/components/admin/AnalyticsTab";
 import { SecurityTab } from "@/components/admin/SecurityTab";
 import { SocialLinksTab } from "@/components/admin/SocialLinksTab";
+import { SkillsManagerTab } from "@/components/admin/SkillsManagerTab";
 import type {
   CmsSection,
+  ContactMessage,
+  CredentialRecord,
   GalleryImage,
   NewsletterSubscriber,
   PipelineNodeRecord,
   ProjectRecord,
   SiteSettings,
+  SkillCategoryRecord,
   SocialLinkRecord,
   VisitorLog,
 } from "@/types/database";
 
-type TabId = "cms" | "socials" | "gallery" | "theme" | "analytics" | "security";
+type TabId =
+  | "cms"
+  | "skills"
+  | "socials"
+  | "gallery"
+  | "theme"
+  | "analytics"
+  | "security";
 
 export function AdminDashboardClient({
   userEmail,
@@ -42,7 +54,10 @@ export function AdminDashboardClient({
   initialProjects,
   initialGallery,
   initialSocialLinks,
+  initialSkillCategories,
+  initialCredentials,
   initialSubscribers,
+  initialContactMessages,
   initialVisitorLogs,
 }: {
   userEmail: string;
@@ -53,7 +68,10 @@ export function AdminDashboardClient({
   initialProjects: ProjectRecord[];
   initialGallery: GalleryImage[];
   initialSocialLinks: SocialLinkRecord[];
+  initialSkillCategories: SkillCategoryRecord[];
+  initialCredentials: CredentialRecord[];
   initialSubscribers: NewsletterSubscriber[];
+  initialContactMessages: ContactMessage[];
   initialVisitorLogs: VisitorLog[];
 }) {
   const router = useRouter();
@@ -66,9 +84,18 @@ export function AdminDashboardClient({
   const [gallery, setGallery] = useState<GalleryImage[]>(initialGallery);
   const [socialLinks, setSocialLinks] =
     useState<SocialLinkRecord[]>(initialSocialLinks);
+  const [skillCategories, setSkillCategories] = useState<SkillCategoryRecord[]>(
+    initialSkillCategories
+  );
+  const [credentials, setCredentials] =
+    useState<CredentialRecord[]>(initialCredentials);
   const [subscribers, setSubscribers] =
     useState<NewsletterSubscriber[]>(initialSubscribers);
+  const [contactMessages, setContactMessages] = useState<ContactMessage[]>(
+    initialContactMessages
+  );
   const [visitorLogs] = useState<VisitorLog[]>(initialVisitorLogs);
+  const unreadMessages = contactMessages.filter((m) => !m.is_read).length;
   const [toast, setToast] = useState<{ msg: string; isError: boolean } | null>(
     null
   );
@@ -85,12 +112,23 @@ export function AdminDashboardClient({
     router.refresh();
   };
 
-  const tabs: { id: TabId; label: string; icon: typeof FileText }[] = [
+  const tabs: {
+    id: TabId;
+    label: string;
+    icon: typeof FileText;
+    badge?: number;
+  }[] = [
     { id: "cms", label: "Rich Text CMS & Identity", icon: FileText },
+    { id: "skills", label: "Skills & Tech Stack", icon: Cpu },
     { id: "socials", label: "Social Links", icon: Share2 },
     { id: "gallery", label: "Image & Gallery Manager", icon: ImageIcon },
     { id: "theme", label: "Theme & Font Customizer", icon: Palette },
-    { id: "analytics", label: "Audience & Geo Analytics", icon: BarChart3 },
+    {
+      id: "analytics",
+      label: "Inbox, Audience & Analytics",
+      icon: BarChart3,
+      badge: unreadMessages,
+    },
     { id: "security", label: "Security & 2FA", icon: ShieldCheck },
   ];
 
@@ -172,6 +210,11 @@ export function AdminDashboardClient({
               >
                 <Icon className="h-3.5 w-3.5" />
                 {tab.label}
+                {typeof tab.badge === "number" && tab.badge > 0 && (
+                  <span className="rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-bold text-slate-950">
+                    {tab.badge}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -187,6 +230,16 @@ export function AdminDashboardClient({
             onPipelineNodesChange={setPipelineNodes}
             projects={projects}
             onProjectsChange={setProjects}
+            credentials={credentials}
+            onCredentialsChange={setCredentials}
+            onNotify={notify}
+          />
+        )}
+
+        {activeTab === "skills" && (
+          <SkillsManagerTab
+            categories={skillCategories}
+            onCategoriesChange={setSkillCategories}
             onNotify={notify}
           />
         )}
@@ -223,6 +276,8 @@ export function AdminDashboardClient({
           <AnalyticsTab
             subscribers={subscribers}
             onSubscribersChange={setSubscribers}
+            contactMessages={contactMessages}
+            onContactMessagesChange={setContactMessages}
             visitorLogs={visitorLogs}
             onNotify={notify}
           />

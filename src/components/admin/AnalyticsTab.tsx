@@ -1,21 +1,43 @@
 "use client";
 
 import { useMemo } from "react";
-import { Download, Globe, Mail, Monitor, Trash2 } from "lucide-react";
+import {
+  CheckCircle2,
+  Download,
+  Globe,
+  Inbox,
+  Mail,
+  MailOpen,
+  Monitor,
+  Trash2,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import type { NewsletterSubscriber, VisitorLog } from "@/types/database";
+import type {
+  ContactMessage,
+  NewsletterSubscriber,
+  VisitorLog,
+} from "@/types/database";
 
 export function AnalyticsTab({
   subscribers,
   onSubscribersChange,
+  contactMessages,
+  onContactMessagesChange,
   visitorLogs,
   onNotify,
 }: {
   subscribers: NewsletterSubscriber[];
   onSubscribersChange: (next: NewsletterSubscriber[]) => void;
+  contactMessages: ContactMessage[];
+  onContactMessagesChange: (next: ContactMessage[]) => void;
   visitorLogs: VisitorLog[];
   onNotify: (msg: string, isError?: boolean) => void;
 }) {
+  const unreadCount = useMemo(
+    () => contactMessages.filter((m) => !m.is_read).length,
+    [contactMessages]
+  );
+
   const countryStats = useMemo(() => {
     const counts = new Map<string, number>();
     for (const log of visitorLogs) {
@@ -69,19 +91,60 @@ export function AnalyticsTab({
     }
   };
 
+  const toggleReadMessage = async (msg: ContactMessage) => {
+    const nextRead = !msg.is_read;
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("contact_messages")
+      .update({ is_read: nextRead })
+      .eq("id", msg.id);
+    if (error) onNotify(error.message, true);
+    else {
+      onContactMessagesChange(
+        contactMessages.map((m) =>
+          m.id === msg.id ? { ...m, is_read: nextRead } : m
+        )
+      );
+      onNotify(nextRead ? "Marked message as read." : "Marked message as unread.");
+    }
+  };
+
+  const deleteMessage = async (id: string) => {
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("contact_messages")
+      .delete()
+      .eq("id", id);
+    if (error) onNotify(error.message, true);
+    else {
+      onContactMessagesChange(contactMessages.filter((m) => m.id !== id));
+      onNotify("Message deleted from inbox.");
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-5">
         <h2 className="text-base font-bold text-slate-900 dark:text-white">
-          Audience Subscribers &amp; Visitor Geolocation Telemetry
+          Direct Inbox, Audience Subscribers &amp; Visitor Geolocation Telemetry
         </h2>
         <span className="mt-1 inline-block rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 font-mono text-[11px] text-primary">
-          Collects from: Section 05 Newsletter Form &amp; Next.js Middleware Edge Geo Logger
+          Collects from: Section 05 Direct Message Form, Newsletter Form &amp; Next.js Edge Geo Logger
         </span>
       </div>
 
       {/* KPI Summary Cards */}
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-4">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-5">
+          <div className="flex items-center justify-between font-mono text-xs text-slate-500">
+            <span>UNREAD MESSAGES</span>
+            <Inbox className="h-4 w-4 text-accent" />
+          </div>
+          <div className="mt-2 font-mono text-2xl font-bold text-accent">
+            {unreadCount}
+          </div>
+        </div>
+
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-5">
           <div className="flex items-center justify-between font-mono text-xs text-slate-500">
             <span>TRACKED PAGE VIEWS</span>
@@ -104,13 +167,112 @@ export function AnalyticsTab({
 
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-5">
           <div className="flex items-center justify-between font-mono text-xs text-slate-500">
-            <span>NEWSLETTER SUBSCRIBERS</span>
+            <span>SUBSCRIBERS</span>
             <Mail className="h-4 w-4 text-primary" />
           </div>
           <div className="mt-2 font-mono text-2xl font-bold">
             {subscribers.length}
           </div>
         </div>
+      </div>
+
+      {/* Direct Contact Message Inbox */}
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                Direct Contact Message Inbox ({contactMessages.length})
+              </h3>
+              {unreadCount > 0 && (
+                <span className="rounded-full bg-accent/20 border border-accent/40 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-accent">
+                  {unreadCount} Unread
+                </span>
+              )}
+            </div>
+            <p className="font-mono text-xs text-slate-500">
+              Submitted via Section 05 Send Direct Message form (`/api/contact`).
+            </p>
+          </div>
+        </div>
+
+        {contactMessages.length === 0 ? (
+          <p className="font-mono text-xs text-slate-500 py-4 text-center">
+            No direct messages received yet.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {contactMessages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`rounded-xl border p-4 space-y-2 transition-colors ${
+                  msg.is_read
+                    ? "border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40"
+                    : "border-accent/50 bg-accent/5"
+                }`}
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {!msg.is_read && (
+                        <span className="rounded bg-accent px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-950">
+                          NEW
+                        </span>
+                      )}
+                      <span className="text-sm font-bold text-slate-900 dark:text-white">
+                        {msg.subject || "Portfolio Direct Inquiry"}
+                      </span>
+                    </div>
+                    <div className="mt-0.5 font-mono text-xs text-slate-500">
+                      From: <span className="text-slate-700 dark:text-slate-200">{msg.name}</span> ·{" "}
+                      <a
+                        href={`mailto:${msg.email}`}
+                        className="text-primary hover:underline"
+                      >
+                        {msg.email}
+                      </a>{" "}
+                      · {new Date(msg.created_at).toLocaleString()}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => toggleReadMessage(msg)}
+                      className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 font-mono text-[11px] ${
+                        msg.is_read
+                          ? "border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+                          : "border-accent/50 bg-accent/15 text-accent font-semibold"
+                      }`}
+                    >
+                      {msg.is_read ? (
+                        <>
+                          <MailOpen className="h-3 w-3" /> Mark Unread
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle2 className="h-3 w-3" /> Mark Read
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteMessage(msg.id)}
+                      className="rounded-lg border border-rose-500/40 p-1.5 text-rose-400 hover:bg-rose-500/10"
+                      title="Delete message"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                <p className="text-sm text-slate-700 dark:text-slate-200 whitespace-pre-wrap leading-relaxed pt-1 border-t border-slate-200/70 dark:border-slate-800/70">
+                  {msg.message}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Country & Device Breakdown */}

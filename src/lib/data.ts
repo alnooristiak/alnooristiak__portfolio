@@ -2,18 +2,22 @@ import { unstable_noStore as noStore } from "next/cache";
 import { createServerSupabaseClient, isServerSupabaseConfigured } from "@/lib/supabase/server";
 import {
   DEFAULT_CMS_SECTIONS,
+  DEFAULT_CREDENTIALS,
   DEFAULT_GALLERY_IMAGES,
   DEFAULT_PIPELINE_NODES,
   DEFAULT_PROJECTS,
   DEFAULT_SITE_SETTINGS,
+  DEFAULT_SKILL_CATEGORIES,
   DEFAULT_SOCIAL_LINKS,
 } from "@/lib/default-data";
 import type {
   CmsSection,
+  CredentialRecord,
   GalleryImage,
   PipelineNodeRecord,
   ProjectRecord,
   SiteSettings,
+  SkillCategoryRecord,
   SocialLinkRecord,
 } from "@/types/database";
 
@@ -25,6 +29,8 @@ export type PortfolioBundle = {
   projects: ProjectRecord[];
   galleryImages: GalleryImage[];
   socialLinks: SocialLinkRecord[];
+  skillCategories: SkillCategoryRecord[];
+  credentials: CredentialRecord[];
   supabaseConnected: boolean;
 };
 
@@ -44,6 +50,8 @@ export async function getPortfolioData(): Promise<PortfolioBundle> {
       projects: DEFAULT_PROJECTS,
       galleryImages: DEFAULT_GALLERY_IMAGES,
       socialLinks: DEFAULT_SOCIAL_LINKS,
+      skillCategories: DEFAULT_SKILL_CATEGORIES,
+      credentials: DEFAULT_CREDENTIALS,
       supabaseConnected: false,
     };
   }
@@ -58,6 +66,8 @@ export async function getPortfolioData(): Promise<PortfolioBundle> {
       projectsRes,
       galleryRes,
       socialRes,
+      skillsRes,
+      credentialsRes,
     ] = await Promise.all([
       supabase.from("site_settings").select("*").eq("id", 1).maybeSingle(),
       supabase.from("cms_sections").select("*").order("sort_order", { ascending: true }),
@@ -65,6 +75,8 @@ export async function getPortfolioData(): Promise<PortfolioBundle> {
       supabase.from("projects").select("*").order("sort_order", { ascending: true }),
       supabase.from("gallery_images").select("*").order("sort_order", { ascending: true }),
       supabase.from("social_links").select("*").order("display_order", { ascending: true }),
+      supabase.from("skill_categories").select("*").order("sort_order", { ascending: true }),
+      supabase.from("credentials").select("*").order("sort_order", { ascending: true }),
     ]);
 
     const settings: SiteSettings = settingsRes.data
@@ -115,6 +127,19 @@ export async function getPortfolioData(): Promise<PortfolioBundle> {
         ? socialRes.data
         : DEFAULT_SOCIAL_LINKS;
 
+    const skillCategories: SkillCategoryRecord[] =
+      skillsRes.data && skillsRes.data.length > 0
+        ? skillsRes.data.map((cat) => ({
+            ...cat,
+            skills: Array.isArray(cat.skills) ? cat.skills : [],
+          }))
+        : DEFAULT_SKILL_CATEGORIES;
+
+    const credentials: CredentialRecord[] =
+      credentialsRes.data && credentialsRes.data.length > 0
+        ? credentialsRes.data
+        : DEFAULT_CREDENTIALS;
+
     return {
       settings,
       sections,
@@ -123,6 +148,8 @@ export async function getPortfolioData(): Promise<PortfolioBundle> {
       projects,
       galleryImages,
       socialLinks,
+      skillCategories,
+      credentials,
       supabaseConnected: true,
     };
   } catch {
@@ -134,6 +161,8 @@ export async function getPortfolioData(): Promise<PortfolioBundle> {
       projects: DEFAULT_PROJECTS,
       galleryImages: DEFAULT_GALLERY_IMAGES,
       socialLinks: DEFAULT_SOCIAL_LINKS,
+      skillCategories: DEFAULT_SKILL_CATEGORIES,
+      credentials: DEFAULT_CREDENTIALS,
       supabaseConnected: false,
     };
   }

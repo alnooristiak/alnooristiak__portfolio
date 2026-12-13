@@ -5,8 +5,10 @@ import { FileText, FileUp, Plus, Save, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { TiptapEditor } from "@/components/admin/TiptapEditor";
 import { ProjectImagesEditor } from "@/components/admin/ProjectImagesEditor";
+import { CredentialsEditor } from "@/components/admin/CredentialsEditor";
 import type {
   CmsSection,
+  CredentialRecord,
   PipelineNodeRecord,
   ProjectRecord,
   SiteSettings,
@@ -39,6 +41,8 @@ export function CmsTab({
   onPipelineNodesChange,
   projects,
   onProjectsChange,
+  credentials,
+  onCredentialsChange,
   onNotify,
 }: {
   settings: SiteSettings;
@@ -49,6 +53,8 @@ export function CmsTab({
   onPipelineNodesChange: (next: PipelineNodeRecord[]) => void;
   projects: ProjectRecord[];
   onProjectsChange: (next: ProjectRecord[]) => void;
+  credentials: CredentialRecord[];
+  onCredentialsChange: (next: CredentialRecord[]) => void;
   onNotify: (msg: string, isError?: boolean) => void;
 }) {
   const [saving, setSaving] = useState(false);
@@ -734,6 +740,13 @@ export function CmsTab({
           </div>
         ))}
       </div>
+
+      {/* 6. Credentials, Education & Leadership */}
+      <CredentialsEditor
+        credentials={credentials}
+        onCredentialsChange={onCredentialsChange}
+        onNotify={onNotify}
+      />
     </div>
   );
 }

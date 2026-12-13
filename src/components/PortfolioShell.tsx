@@ -6,6 +6,9 @@ import Link from "next/link";
 import { ControlPlaneHeader } from "@/components/ControlPlaneHeader";
 import { TelemetryHero } from "@/components/TelemetryHero";
 import { ProjectsGrid } from "@/components/ProjectsGrid";
+import { SkillsMatrix } from "@/components/SkillsMatrix";
+import { CredentialsSection } from "@/components/CredentialsSection";
+import { DirectMessageForm } from "@/components/DirectMessageForm";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { SocialIcon } from "@/components/SocialIcon";
 import type { PortfolioBundle } from "@/lib/data";
@@ -56,6 +59,8 @@ export function PortfolioShell({ data }: { data: PortfolioBundle }) {
     projects,
     galleryImages,
     socialLinks,
+    skillCategories,
+    credentials,
   } = data;
 
   const activeSocials = socialLinks
@@ -86,46 +91,56 @@ export function PortfolioShell({ data }: { data: PortfolioBundle }) {
           summarySection={sections.pipeline_summary}
         />
 
+        <SkillsMatrix categories={skillCategories} />
+
         <ProjectsGrid projects={projects} />
+
+        <CredentialsSection credentials={credentials} />
 
         <section id="contact" className="py-10">
           <div className="grid gap-6 lg:grid-cols-12 items-start">
-            <div className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface/90 p-6 shadow-sm">
-              <p className="font-mono text-xs uppercase tracking-widest text-primary mb-2">
-                // 05. Direct Uplink
-              </p>
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                {sections.contact_note?.title || "Deploy Collaboration Channel"}
-              </h2>
-              {sections.contact_note && (
-                <div
-                  className="cms-prose mt-3 text-sm text-slate-600 dark:text-slate-300"
-                  dangerouslySetInnerHTML={{
-                    __html: sections.contact_note.content_html,
-                  }}
-                />
-              )}
-              <div className="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800 font-mono text-xs space-y-1.5">
-                <div>
-                  <span className="text-slate-500">EMAIL: </span>
-                  <a
-                    href={`mailto:${settings.email}`}
-                    className="text-primary hover:underline"
-                  >
-                    {settings.email}
-                  </a>
+            <div className="lg:col-span-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface/90 p-6 shadow-sm space-y-5">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-widest text-primary mb-2">
+                  // 05. Direct Uplink
+                </p>
+                <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                  {sections.contact_note?.title || "Deploy Collaboration Channel"}
+                </h2>
+                {sections.contact_note && (
+                  <div
+                    className="cms-prose mt-3 text-sm text-slate-600 dark:text-slate-300"
+                    dangerouslySetInnerHTML={{
+                      __html: sections.contact_note.content_html,
+                    }}
+                  />
+                )}
+                <div className="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800 font-mono text-xs space-y-1.5">
+                  <div>
+                    <span className="text-slate-500">EMAIL: </span>
+                    <a
+                      href={`mailto:${settings.email}`}
+                      className="text-primary hover:underline"
+                    >
+                      {settings.email}
+                    </a>
+                  </div>
+                  <div>
+                    <span className="text-slate-500">REGION: </span>
+                    <span className="text-slate-700 dark:text-slate-200">
+                      {settings.location}
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <span className="text-slate-500">REGION: </span>
-                  <span className="text-slate-700 dark:text-slate-200">
-                    {settings.location}
-                  </span>
-                </div>
+              </div>
+
+              <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
+                <NewsletterForm />
               </div>
             </div>
 
-            <div className="lg:col-span-7">
-              <NewsletterForm />
+            <div className="lg:col-span-8">
+              <DirectMessageForm />
             </div>
           </div>
         </section>
@@ -177,6 +192,7 @@ export function PortfolioShell({ data }: { data: PortfolioBundle }) {
           onClose={() => setCliOpen(false)}
           settings={settings}
           socialLinks={socialLinks}
+          skillCategories={skillCategories}
           heroBioHtml={sections.hero_bio?.content_html || settings.tagline}
           projects={projects}
           pipelineNodes={pipelineNodes}

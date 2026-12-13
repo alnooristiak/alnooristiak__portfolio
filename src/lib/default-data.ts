@@ -1,9 +1,11 @@
 import type {
   CmsSection,
+  CredentialRecord,
   GalleryImage,
   PipelineNodeRecord,
   ProjectRecord,
   SiteSettings,
+  SkillCategoryRecord,
   SocialLinkRecord,
 } from "@/types/database";
 
@@ -382,5 +384,112 @@ export const DEFAULT_SOCIAL_LINKS: SocialLinkRecord[] = [
     icon_name: "Facebook",
     is_active: true,
     display_order: 6,
+  },
+];
+
+export const DEFAULT_SKILL_CATEGORIES: SkillCategoryRecord[] = [
+  {
+    id: "skill-cat-1",
+    category_key: "data-engineering-cloud",
+    category_name: "Data Engineering & Cloud",
+    skills: [
+      { name: "Azure Data Factory (ADF)", tag: "Core" },
+      { name: "ADLS Gen2", tag: "Lakehouse" },
+      { name: "Azure Databricks", tag: "Spark" },
+      { name: "Delta Lake", tag: "ACID" },
+      { name: "Unity Catalog", tag: "Governance" },
+      { name: "Medallion Architecture (Bronze/Silver/Gold)", tag: "Pattern" },
+      { name: "ETL/ELT Pipelines", tag: "Orchestration" },
+    ],
+    sort_order: 1,
+  },
+  {
+    id: "skill-cat-2",
+    category_key: "programming-databases",
+    category_name: "Programming & Databases",
+    skills: [
+      { name: "Python", tag: "Core" },
+      { name: "PySpark", tag: "Distributed" },
+      { name: "SQL", tag: "Core" },
+      { name: "Spark SQL", tag: "Analytics" },
+      { name: "Azure SQL Database", tag: "RDBMS" },
+      { name: "Data Modeling", tag: "Schema" },
+      { name: "Schema Validation", tag: "Quality" },
+    ],
+    sort_order: 2,
+  },
+  {
+    id: "skill-cat-3",
+    category_key: "devops-os-vcs",
+    category_name: "DevOps, OS & Version Control",
+    skills: [
+      { name: "Linux", tag: "OS" },
+      { name: "Git", tag: "VCS" },
+      { name: "GitHub", tag: "Platform" },
+      { name: "GitHub Actions (CI/CD)", tag: "Automation" },
+      { name: "Docker", tag: "Containers" },
+      { name: "Terraform", tag: "IaC" },
+    ],
+    sort_order: 3,
+  },
+  {
+    id: "skill-cat-4",
+    category_key: "automation-operations",
+    category_name: "Automation & Operations",
+    skills: [
+      { name: "Google Apps Script", tag: "Scripting" },
+      { name: "Google Sheets & Forms Automation", tag: "Workflows" },
+      { name: "Microsoft 365", tag: "Enterprise" },
+      { name: "SOP & Compliance Reporting", tag: "Operations" },
+    ],
+    sort_order: 4,
+  },
+];
+
+export const DEFAULT_CREDENTIALS: CredentialRecord[] = [
+  {
+    id: "cred-1",
+    kind: "education",
+    title: "B.Sc. in Computer Science & Engineering (CSE)",
+    organization: "Northern University Bangladesh (NUB), Dhaka",
+    period: "Ongoing · Expected May 2027",
+    highlight: "Undergraduate",
+    sort_order: 1,
+  },
+  {
+    id: "cred-2",
+    kind: "education",
+    title: "Diploma in Engineering in Computer Technology",
+    organization: "National Polytechnic College, Chattogram",
+    period: "2019–2023",
+    highlight: "CGPA: 3.67/4.00",
+    sort_order: 2,
+  },
+  {
+    id: "cred-3",
+    kind: "education",
+    title: "Secondary School Certificate (SSC) — Science",
+    organization: "C. C. C. High School, Chattogram",
+    period: "2018",
+    highlight: "Science",
+    sort_order: 3,
+  },
+  {
+    id: "cred-4",
+    kind: "certification",
+    title: "Strategic HR: Mastering Talent Management",
+    organization: "LEAD Academy",
+    period: "2026",
+    highlight: "Certification",
+    sort_order: 4,
+  },
+  {
+    id: "cred-5",
+    kind: "leadership",
+    title: "Class Representative (CR), Dept. of CSE",
+    organization: "Northern University Bangladesh",
+    period: "Jan 2026 – Present",
+    highlight: "Leadership",
+    sort_order: 5,
   },
 ];

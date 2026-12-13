@@ -9,6 +9,7 @@ import type {
   PipelineNodeRecord,
   ProjectRecord,
   SiteSettings,
+  SkillCategoryRecord,
   SocialLinkRecord,
 } from "@/types/database";
 
@@ -24,6 +25,7 @@ export function CliTerminalModal({
   onClose,
   settings,
   socialLinks,
+  skillCategories,
   heroBioHtml,
   projects,
   pipelineNodes,
@@ -33,6 +35,7 @@ export function CliTerminalModal({
   onClose: () => void;
   settings: SiteSettings;
   socialLinks: SocialLinkRecord[];
+  skillCategories: SkillCategoryRecord[];
   heroBioHtml: string;
   projects: ProjectRecord[];
   pipelineNodes: PipelineNodeRecord[];
@@ -105,12 +108,18 @@ export function CliTerminalModal({
       ];
       tone = "accent";
     } else if (lower === "skills") {
-      lines = [
-        "Cloud & IaC:    Microsoft Azure, Terraform, Bicep, Private Link, Key Vault",
-        "Big Data:       Azure Data Factory, ADLS Gen2, Databricks, Delta Lake, PySpark, Event Hubs",
-        "DevOps:         Azure DevOps, GitHub Actions, AKS, Docker, ArgoCD, Helm",
-        "MLOps & Obs:    MLflow, Azure ML, Prometheus, Grafana, OpenTelemetry",
-      ];
+      const sortedCats = [...skillCategories].sort(
+        (a, b) => a.sort_order - b.sort_order
+      );
+      lines =
+        sortedCats.length > 0
+          ? sortedCats.map(
+              (c) =>
+                `${c.category_name.padEnd(32, " ")} : ${c.skills
+                  .map((s) => s.name)
+                  .join(", ")}`
+            )
+          : ["No skills configured."];
     } else if (lower === "pipeline") {
       lines = pipelineNodes.map(
         (n, idx) =>

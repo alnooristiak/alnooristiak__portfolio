@@ -73,7 +73,7 @@ export function buildStructuredData(
     "@type": "Person",
     "@id": `${siteUrl}/#person`,
     name: settings.full_name,
-    alternateName: ["Al Noor Istiak", "Al-Noor Istiak"],
+    alternateName: ["Al Noor Istiak", "Al-Noor Istiak", "Al Noor Istiak Mahmud"],
     jobTitle: settings.role_title,
     description: stripHtml(heroBioHtml) || settings.tagline,
     url: siteUrl,

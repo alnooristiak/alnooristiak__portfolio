@@ -149,11 +149,49 @@ CREATE TABLE IF NOT EXISTS public.social_links (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- 9. Direct Contact Message Inbox
+CREATE TABLE IF NOT EXISTS public.contact_messages (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  subject TEXT NOT NULL DEFAULT '',
+  message TEXT NOT NULL,
+  is_read BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 10. Categorized Skills & Tech Stack Matrix
+CREATE TABLE IF NOT EXISTS public.skill_categories (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  category_key TEXT NOT NULL UNIQUE,
+  category_name TEXT NOT NULL,
+  skills JSONB NOT NULL DEFAULT '[]'::jsonb,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 11. Credentials, Education & Leadership
+CREATE TABLE IF NOT EXISTS public.credentials (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  kind TEXT NOT NULL DEFAULT 'education' CHECK (kind IN ('education', 'certification', 'leadership')),
+  title TEXT NOT NULL,
+  organization TEXT NOT NULL,
+  period TEXT NOT NULL DEFAULT '',
+  highlight TEXT NOT NULL DEFAULT '',
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE INDEX IF NOT EXISTS idx_visitor_logs_visited_at ON public.visitor_logs (visited_at DESC);
 CREATE INDEX IF NOT EXISTS idx_visitor_logs_country ON public.visitor_logs (country);
 CREATE INDEX IF NOT EXISTS idx_gallery_images_category ON public.gallery_images (category);
 CREATE INDEX IF NOT EXISTS idx_cms_sections_key ON public.cms_sections (section_key);
 CREATE INDEX IF NOT EXISTS idx_social_links_order ON public.social_links (display_order ASC);
+CREATE INDEX IF NOT EXISTS idx_contact_messages_created_at ON public.contact_messages (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_skill_categories_order ON public.skill_categories (sort_order ASC);
+CREATE INDEX IF NOT EXISTS idx_credentials_order ON public.credentials (sort_order ASC);
 
 -- ============================================================================
 -- Updated-At Trigger
@@ -186,6 +224,14 @@ DROP TRIGGER IF EXISTS trg_gallery_images_updated_at ON public.gallery_images;
 CREATE TRIGGER trg_gallery_images_updated_at BEFORE UPDATE ON public.gallery_images
 FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
+DROP TRIGGER IF EXISTS trg_skill_categories_updated_at ON public.skill_categories;
+CREATE TRIGGER trg_skill_categories_updated_at BEFORE UPDATE ON public.skill_categories
+FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+DROP TRIGGER IF EXISTS trg_credentials_updated_at ON public.credentials;
+CREATE TRIGGER trg_credentials_updated_at BEFORE UPDATE ON public.credentials
+FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
 -- ============================================================================
 -- Row Level Security (RLS)
 -- ============================================================================
@@ -197,6 +243,9 @@ ALTER TABLE public.gallery_images ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.newsletter_subscribers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.visitor_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.social_links ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.contact_messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.skill_categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.credentials ENABLE ROW LEVEL SECURITY;
 
 -- Public Read Policies for Portfolio Content
 CREATE POLICY "Public read site_settings" ON public.site_settings FOR SELECT USING (true);
@@ -205,6 +254,8 @@ CREATE POLICY "Public read pipeline_nodes" ON public.pipeline_nodes FOR SELECT U
 CREATE POLICY "Public read projects" ON public.projects FOR SELECT USING (true);
 CREATE POLICY "Public read gallery_images" ON public.gallery_images FOR SELECT USING (true);
 CREATE POLICY "Public read social_links" ON public.social_links FOR SELECT USING (true);
+CREATE POLICY "Public read skill_categories" ON public.skill_categories FOR SELECT USING (true);
+CREATE POLICY "Public read credentials" ON public.credentials FOR SELECT USING (true);
 
 -- Authenticated Admin Full Access on Portfolio Tables
 CREATE POLICY "Admin write site_settings" ON public.site_settings FOR ALL TO authenticated USING (true) WITH CHECK (true);
@@ -213,6 +264,14 @@ CREATE POLICY "Admin write pipeline_nodes" ON public.pipeline_nodes FOR ALL TO a
 CREATE POLICY "Admin write projects" ON public.projects FOR ALL TO authenticated USING (true) WITH CHECK (true);
 CREATE POLICY "Admin write gallery_images" ON public.gallery_images FOR ALL TO authenticated USING (true) WITH CHECK (true);
 CREATE POLICY "Admin write social_links" ON public.social_links FOR ALL TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Admin write skill_categories" ON public.skill_categories FOR ALL TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Admin write credentials" ON public.credentials FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+-- Contact Messages: Public insert, Admin read/update/delete
+CREATE POLICY "Public insert contact_messages" ON public.contact_messages FOR INSERT WITH CHECK (true);
+CREATE POLICY "Admin read contact_messages" ON public.contact_messages FOR SELECT TO authenticated USING (true);
+CREATE POLICY "Admin update contact_messages" ON public.contact_messages FOR UPDATE TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Admin delete contact_messages" ON public.contact_messages FOR DELETE TO authenticated USING (true);
 
 -- Newsletter: Public insert, Admin read/delete
 CREATE POLICY "Public insert newsletter_subscribers" ON public.newsletter_subscribers FOR INSERT WITH CHECK (true);
@@ -399,3 +458,41 @@ FROM (VALUES
   ('Facebook', 'alnooristiak', 'https://www.facebook.com/alnooristiak', 'Facebook', TRUE, 6)
 ) AS v(platform, handle, url, icon_name, is_active, display_order)
 WHERE NOT EXISTS (SELECT 1 FROM public.social_links);
+
+INSERT INTO public.skill_categories (category_key, category_name, skills, sort_order) VALUES
+(
+  'data-engineering-cloud',
+  'Data Engineering & Cloud',
+  '[{"name":"Azure Data Factory (ADF)","tag":"Core"},{"name":"ADLS Gen2","tag":"Lakehouse"},{"name":"Azure Databricks","tag":"Spark"},{"name":"Delta Lake","tag":"ACID"},{"name":"Unity Catalog","tag":"Governance"},{"name":"Medallion Architecture (Bronze/Silver/Gold)","tag":"Pattern"},{"name":"ETL/ELT Pipelines","tag":"Orchestration"}]'::jsonb,
+  1
+),
+(
+  'programming-databases',
+  'Programming & Databases',
+  '[{"name":"Python","tag":"Core"},{"name":"PySpark","tag":"Distributed"},{"name":"SQL","tag":"Core"},{"name":"Spark SQL","tag":"Analytics"},{"name":"Azure SQL Database","tag":"RDBMS"},{"name":"Data Modeling","tag":"Schema"},{"name":"Schema Validation","tag":"Quality"}]'::jsonb,
+  2
+),
+(
+  'devops-os-vcs',
+  'DevOps, OS & Version Control',
+  '[{"name":"Linux","tag":"OS"},{"name":"Git","tag":"VCS"},{"name":"GitHub","tag":"Platform"},{"name":"GitHub Actions (CI/CD)","tag":"Automation"},{"name":"Docker","tag":"Containers"},{"name":"Terraform","tag":"IaC"}]'::jsonb,
+  3
+),
+(
+  'automation-operations',
+  'Automation & Operations',
+  '[{"name":"Google Apps Script","tag":"Scripting"},{"name":"Google Sheets & Forms Automation","tag":"Workflows"},{"name":"Microsoft 365","tag":"Enterprise"},{"name":"SOP & Compliance Reporting","tag":"Operations"}]'::jsonb,
+  4
+)
+ON CONFLICT (category_key) DO NOTHING;
+
+INSERT INTO public.credentials (kind, title, organization, period, highlight, sort_order)
+SELECT v.kind, v.title, v.organization, v.period, v.highlight, v.sort_order
+FROM (VALUES
+  ('education', 'B.Sc. in Computer Science & Engineering (CSE)', 'Northern University Bangladesh (NUB), Dhaka', 'Ongoing · Expected May 2027', 'Undergraduate', 1),
+  ('education', 'Diploma in Engineering in Computer Technology', 'National Polytechnic College, Chattogram', '2019–2023', 'CGPA: 3.67/4.00', 2),
+  ('education', 'Secondary School Certificate (SSC) — Science', 'C. C. C. High School, Chattogram', '2018', 'Science', 3),
+  ('certification', 'Strategic HR: Mastering Talent Management', 'LEAD Academy', '2026', 'Certification', 4),
+  ('leadership', 'Class Representative (CR), Dept. of CSE', 'Northern University Bangladesh', 'Jan 2026 – Present', 'Leadership', 5)
+) AS v(kind, title, organization, period, highlight, sort_order)
+WHERE NOT EXISTS (SELECT 1 FROM public.credentials);
