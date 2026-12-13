@@ -33,8 +33,18 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
     "monoFont": "JetBrains Mono"
   }'::jsonb,
   require_2fa BOOLEAN NOT NULL DEFAULT FALSE,
+  resume_url TEXT NOT NULL DEFAULT '',
+  resume_label TEXT NOT NULL DEFAULT 'Download Resume (PDF)',
+  show_resume BOOLEAN NOT NULL DEFAULT TRUE,
+  gallery_mode TEXT NOT NULL DEFAULT 'bento_pure' CHECK (gallery_mode IN ('bento_pure', 'lab_captions')),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Idempotent column upgrades for existing deployments
+ALTER TABLE public.site_settings ADD COLUMN IF NOT EXISTS resume_url TEXT NOT NULL DEFAULT '';
+ALTER TABLE public.site_settings ADD COLUMN IF NOT EXISTS resume_label TEXT NOT NULL DEFAULT 'Download Resume (PDF)';
+ALTER TABLE public.site_settings ADD COLUMN IF NOT EXISTS show_resume BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE public.site_settings ADD COLUMN IF NOT EXISTS gallery_mode TEXT NOT NULL DEFAULT 'bento_pure';
 
 -- 2. Editable Rich Text CMS Sections (Tiptap HTML + JSON)
 CREATE TABLE IF NOT EXISTS public.cms_sections (

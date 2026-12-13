@@ -71,6 +71,15 @@ export function AnalyticsTab({
 
   return (
     <div className="space-y-6">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-5">
+        <h2 className="text-base font-bold text-slate-900 dark:text-white">
+          Audience Subscribers &amp; Visitor Geolocation Telemetry
+        </h2>
+        <span className="mt-1 inline-block rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 font-mono text-[11px] text-primary">
+          Collects from: Section 05 Newsletter Form &amp; Next.js Middleware Edge Geo Logger
+        </span>
+      </div>
+
       {/* KPI Summary Cards */}
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-5">
@@ -156,9 +165,14 @@ export function AnalyticsTab({
       {/* Newsletter Subscribers + CSV Export */}
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-5">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">
-            Newsletter Subscribers ({subscribers.length})
-          </h3>
+          <div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              Newsletter Subscribers ({subscribers.length})
+            </h3>
+            <p className="font-mono text-xs text-slate-500">
+              Submitted via Section 05 Engineering Dispatch form (`/api/newsletter`).
+            </p>
+          </div>
           <button
             type="button"
             onClick={exportCsv}

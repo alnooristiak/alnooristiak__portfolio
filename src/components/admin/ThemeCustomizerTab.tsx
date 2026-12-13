@@ -58,9 +58,9 @@ export function ThemeCustomizerTab({
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
               Global Theme &amp; Google Font Customizer
             </h2>
-            <p className="font-mono text-xs text-slate-500">
-              Preview changes live on the Control Plane, then persist to Supabase.
-            </p>
+            <span className="mt-1 inline-block rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 font-mono text-[11px] text-primary">
+              Applies to: Entire Portfolio UI, Control Plane Accents, CLI &amp; OpenGraph Card
+            </span>
           </div>
         </div>
 

@@ -222,13 +222,13 @@ export function SocialLinksTab({
         onSubmit={handleAdd}
         className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-6 space-y-4"
       >
-        <div>
+        <div className="space-y-1.5">
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
             Add Dynamic Social Link
           </h2>
-          <p className="font-mono text-xs text-slate-500">
-            Active links automatically render in the Hero, Footer, CLI (`socials`), and Schema.org `Person.sameAs` array.
-          </p>
+          <span className="inline-block rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 font-mono text-[11px] text-primary">
+            Appears in: Section 01 Hero Card, Section 05 Footer, CLI `socials` &amp; Schema.org `Person.sameAs`
+          </span>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -306,9 +306,14 @@ export function SocialLinksTab({
 
       {/* Manage & Reorder Existing Social Links */}
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-6 space-y-3">
-        <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">
-          Configured Social Links ({sorted.length})
-        </h3>
+        <div className="space-y-1 mb-2">
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            Configured Social Links ({sorted.length})
+          </h3>
+          <p className="font-mono text-xs text-slate-500">
+            Reorder links with ↑/↓ arrows, toggle ON/OFF visibility, or update profile handles and URLs.
+          </p>
+        </div>
 
         {sorted.map((item, idx) => (
           <div

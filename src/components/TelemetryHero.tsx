@@ -5,6 +5,7 @@ import {
   Cpu,
   Database,
   ExternalLink,
+  FileDown,
   GitBranch,
   MapPin,
   Terminal,
@@ -135,16 +136,32 @@ export function TelemetryHero({
                 <ExternalLink className="h-3 w-3 opacity-60" />
               </a>
             ))}
-            {onOpenCli && (
-              <button
-                type="button"
-                onClick={onOpenCli}
-                className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-1.5 font-mono text-xs font-semibold text-white hover:opacity-90 transition-opacity"
-              >
-                <Terminal className="h-3.5 w-3.5" />
-                Launch CLI (Ctrl+K)
-              </button>
-            )}
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              {settings.show_resume &&
+                settings.resume_url &&
+                settings.resume_url.trim().length > 0 && (
+                  <a
+                    href={settings.resume_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    download
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-accent/50 bg-accent/15 px-3.5 py-1.5 font-mono text-xs font-semibold text-accent hover:bg-accent/25 transition-colors"
+                  >
+                    <FileDown className="h-3.5 w-3.5" />
+                    {settings.resume_label || "Download Resume (PDF)"}
+                  </a>
+                )}
+              {onOpenCli && (
+                <button
+                  type="button"
+                  onClick={onOpenCli}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-1.5 font-mono text-xs font-semibold text-white hover:opacity-90 transition-opacity"
+                >
+                  <Terminal className="h-3.5 w-3.5" />
+                  Launch CLI (Ctrl+K)
+                </button>
+              )}
+            </div>
           </div>
         </div>
 

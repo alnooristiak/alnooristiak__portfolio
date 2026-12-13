@@ -40,6 +40,10 @@ export type SiteSettings = {
   social_links: SocialLinks;
   theme_config: ThemeConfig;
   require_2fa: boolean;
+  resume_url: string;
+  resume_label: string;
+  show_resume: boolean;
+  gallery_mode: "bento_pure" | "lab_captions";
   updated_at?: string;
 };
 

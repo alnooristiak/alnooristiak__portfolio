@@ -203,6 +203,10 @@ export function AdminDashboardClient({
           <GalleryManagerTab
             images={gallery}
             onImagesChange={setGallery}
+            galleryMode={settings.gallery_mode}
+            onGalleryModeChange={(mode) =>
+              setSettings({ ...settings, gallery_mode: mode })
+            }
             onNotify={notify}
           />
         )}

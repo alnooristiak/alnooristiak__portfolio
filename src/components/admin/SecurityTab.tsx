@@ -131,6 +131,9 @@ export function SecurityTab({
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
               Two-Factor Authentication (2FA) Switch
             </h2>
+            <span className="mt-1 inline-block rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 font-mono text-[11px] text-primary">
+              Applies to: `/admin/login` Session Verification &amp; Middleware AAL2 Guard
+            </span>
             <p className="font-mono text-xs text-slate-500 dark:text-slate-400 mt-1">
               Toggle 2FA enforcement for Admin Control Plane sessions. Enroll a TOTP authenticator below when ON.
             </p>
@@ -159,7 +162,7 @@ export function SecurityTab({
               TOTP Authenticator Devices
             </h3>
             <p className="font-mono text-xs text-slate-500">
-              Compatible with Google Authenticator, 1Password, Authy, and Microsoft Authenticator.
+              Used during `/admin/login` 6-digit verification (Google Authenticator, 1Password, Authy, Microsoft Authenticator).
             </p>
           </div>
 

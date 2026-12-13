@@ -67,6 +67,9 @@ export function PortfolioShell({ data }: { data: PortfolioBundle }) {
       <ControlPlaneHeader
         fullName={settings.full_name}
         onOpenCli={() => setCliOpen(true)}
+        resumeUrl={settings.resume_url}
+        resumeLabel={settings.resume_label}
+        showResume={settings.show_resume}
       />
 
       <main className="mx-auto max-w-7xl px-4 sm:px-6 pb-16">
@@ -85,7 +88,10 @@ export function PortfolioShell({ data }: { data: PortfolioBundle }) {
 
         <ProjectsGrid projects={projects} />
 
-        <LabGallery images={galleryImages} />
+        <LabGallery
+          images={galleryImages}
+          galleryMode={settings.gallery_mode}
+        />
 
         <section id="contact" className="py-10">
           <div className="grid gap-6 lg:grid-cols-12 items-start">

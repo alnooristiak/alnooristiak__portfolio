@@ -1,17 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { Moon, ShieldCheck, Sun, Terminal } from "lucide-react";
+import { FileDown, Moon, ShieldCheck, Sun, Terminal } from "lucide-react";
 import { useThemeEngine } from "@/components/ThemeProvider";
 
 export function ControlPlaneHeader({
   fullName,
   onOpenCli,
+  resumeUrl,
+  resumeLabel,
+  showResume,
 }: {
   fullName: string;
   onOpenCli: () => void;
+  resumeUrl?: string;
+  resumeLabel?: string;
+  showResume?: boolean;
 }) {
   const { mode, toggleMode } = useThemeEngine();
+  const hasResume = Boolean(showResume && resumeUrl && resumeUrl.trim().length > 0);
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-canvas/85 backdrop-blur-md">
@@ -47,7 +54,7 @@ export function ControlPlaneHeader({
             03.workloads
           </a>
           <a href="#gallery" className="hover:text-primary transition-colors">
-            04.lab-gallery
+            04.gallery
           </a>
           <a href="#contact" className="hover:text-primary transition-colors">
             05.uplink
@@ -55,6 +62,20 @@ export function ControlPlaneHeader({
         </nav>
 
         <div className="flex items-center gap-2">
+          {hasResume && (
+            <a
+              href={resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              download
+              title={resumeLabel || "Download Resume (PDF)"}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-accent/40 bg-accent/10 px-2.5 py-1.5 font-mono text-xs font-medium text-accent hover:bg-accent/20 transition-colors"
+            >
+              <FileDown className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Resume</span>
+            </a>
+          )}
+
           <button
             type="button"
             onClick={onOpenCli}

@@ -2,7 +2,16 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Check, ImagePlus, RefreshCw, Share2, Trash2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  ImagePlus,
+  LayoutGrid,
+  RefreshCw,
+  Share2,
+  Trash2,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { GalleryImage } from "@/types/database";
 
@@ -13,6 +22,9 @@ const GALLERY_CATEGORIES = [
   "Conferences",
   "Workstation",
 ];
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function slugify(value: string) {
   return value
@@ -25,10 +37,14 @@ function slugify(value: string) {
 export function GalleryManagerTab({
   images,
   onImagesChange,
+  galleryMode,
+  onGalleryModeChange,
   onNotify,
 }: {
   images: GalleryImage[];
   onImagesChange: (next: GalleryImage[]) => void;
+  galleryMode: "bento_pure" | "lab_captions";
+  onGalleryModeChange: (next: "bento_pure" | "lab_captions") => void;
   onNotify: (msg: string, isError?: boolean) => void;
 }) {
   const [title, setTitle] = useState("");
@@ -40,6 +56,23 @@ export function GalleryManagerTab({
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+
+  const sorted = [...images].sort((a, b) => a.sort_order - b.sort_order);
+
+  const handleModeSwitch = async (nextMode: "bento_pure" | "lab_captions") => {
+    onGalleryModeChange(nextMode);
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("site_settings")
+      .upsert({ id: 1, gallery_mode: nextMode });
+    if (error) onNotify(error.message, true);
+    else
+      onNotify(
+        nextMode === "bento_pure"
+          ? "Switched Section 04 Gallery to Pure Visual Bento Grid (text-free cards)."
+          : "Switched Section 04 Gallery to Lab Architecture Captions mode."
+      );
+  };
 
   const uploadToSupabaseOrCloudinary = async (selectedFile: File) => {
     const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
@@ -111,6 +144,11 @@ export function GalleryManagerTab({
 
       const supabase = createClient();
       const slug = `${slugify(title || altText)}-${Date.now().toString().slice(-4)}`;
+      const nextOrder =
+        sorted.length > 0
+          ? Math.max(...sorted.map((i) => i.sort_order)) + 1
+          : 1;
+
       const { data, error } = await supabase
         .from("gallery_images")
         .insert({
@@ -123,7 +161,7 @@ export function GalleryManagerTab({
           caption: caption.trim(),
           category,
           is_profile_featured: isProfileFeatured,
-          sort_order: images.length + 1,
+          sort_order: nextOrder,
         })
         .select()
         .single();
@@ -131,7 +169,7 @@ export function GalleryManagerTab({
       if (error) throw new Error(error.message);
 
       if (data) {
-        onImagesChange([...images, data]);
+        onImagesChange([...sorted, data]);
       }
       setTitle("");
       setAltText("");
@@ -165,21 +203,44 @@ export function GalleryManagerTab({
           .remove([item.storage_path]);
       }
 
-      const { data, error } = await supabase
-        .from("gallery_images")
-        .update({
-          image_url: uploaded.imageUrl,
-          storage_path: uploaded.storagePath,
-          provider: uploaded.provider,
-        })
-        .eq("id", item.id)
-        .select()
-        .single();
-
-      if (error) throw new Error(error.message);
-      if (data) {
-        onImagesChange(images.map((i) => (i.id === item.id ? data : i)));
+      if (!UUID_REGEX.test(item.id)) {
+        const { data, error } = await supabase
+          .from("gallery_images")
+          .insert({
+            slug: item.slug,
+            image_url: uploaded.imageUrl,
+            storage_path: uploaded.storagePath,
+            provider: uploaded.provider,
+            title: item.title,
+            alt_text: item.alt_text,
+            caption: item.caption,
+            category: item.category,
+            is_profile_featured: item.is_profile_featured,
+            sort_order: item.sort_order,
+          })
+          .select()
+          .single();
+        if (error) throw new Error(error.message);
+        if (data) {
+          onImagesChange(sorted.map((i) => (i.id === item.id ? data : i)));
+        }
+      } else {
+        const { data, error } = await supabase
+          .from("gallery_images")
+          .update({
+            image_url: uploaded.imageUrl,
+            storage_path: uploaded.storagePath,
+            provider: uploaded.provider,
+          })
+          .eq("id", item.id)
+          .select()
+          .single();
+        if (error) throw new Error(error.message);
+        if (data) {
+          onImagesChange(sorted.map((i) => (i.id === item.id ? data : i)));
+        }
       }
+
       onNotify(`Replaced image file for "${item.title}".`);
     } catch (err) {
       onNotify(
@@ -200,7 +261,35 @@ export function GalleryManagerTab({
       onNotify("Alt Text, Caption, and Category cannot be empty.", true);
       return;
     }
+
     const supabase = createClient();
+    if (!UUID_REGEX.test(item.id)) {
+      const { data, error } = await supabase
+        .from("gallery_images")
+        .insert({
+          slug: item.slug,
+          image_url: item.image_url,
+          storage_path: item.storage_path,
+          provider: item.provider,
+          title: item.title,
+          alt_text: item.alt_text,
+          caption: item.caption,
+          category: item.category,
+          is_profile_featured: item.is_profile_featured,
+          sort_order: item.sort_order,
+        })
+        .select()
+        .single();
+      if (error) onNotify(error.message, true);
+      else {
+        if (data) {
+          onImagesChange(sorted.map((i) => (i.id === item.id ? data : i)));
+        }
+        onNotify(`Saved "${item.title}" to Supabase.`);
+      }
+      return;
+    }
+
     const { error } = await supabase
       .from("gallery_images")
       .update({
@@ -216,7 +305,42 @@ export function GalleryManagerTab({
     else onNotify(`Saved SEO metadata for "${item.title}".`);
   };
 
+  const handleMove = async (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= sorted.length) return;
+
+    const copy = [...sorted];
+    const [moved] = copy.splice(index, 1);
+    copy.splice(target, 0, moved);
+
+    const reordered = copy.map((img, i) => ({ ...img, sort_order: i + 1 }));
+    onImagesChange(reordered);
+
+    const uuidRows = reordered.filter((r) => UUID_REGEX.test(r.id));
+    if (uuidRows.length === 0) return;
+
+    const supabase = createClient();
+    const results = await Promise.all(
+      uuidRows.map((row) =>
+        supabase
+          .from("gallery_images")
+          .update({ sort_order: row.sort_order })
+          .eq("id", row.id)
+      )
+    );
+    const failed = results.find((r) => r.error);
+    if (failed?.error) onNotify(failed.error.message, true);
+    else onNotify("Gallery display order updated.");
+  };
+
   const handleDelete = async (item: GalleryImage) => {
+    // Non-UUID fallback items are removed cleanly from local state without calling Supabase UUID delete
+    if (!UUID_REGEX.test(item.id)) {
+      onImagesChange(sorted.filter((i) => i.id !== item.id));
+      onNotify(`Removed fallback photo "${item.title}" from view.`);
+      return;
+    }
+
     const supabase = createClient();
     if (item.provider === "supabase" && item.storage_path) {
       await supabase.storage
@@ -230,7 +354,7 @@ export function GalleryManagerTab({
 
     if (error) onNotify(error.message, true);
     else {
-      onImagesChange(images.filter((i) => i.id !== item.id));
+      onImagesChange(sorted.filter((i) => i.id !== item.id));
       onNotify(`Deleted "${item.title}" from gallery.`);
     }
   };
@@ -244,20 +368,69 @@ export function GalleryManagerTab({
 
   return (
     <div className="space-y-6">
+      {/* Gallery Layout Mode Switch */}
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <LayoutGrid className="h-4 w-4 text-primary" />
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Gallery Display Style
+            </h2>
+          </div>
+          <span className="inline-block rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 font-mono text-[11px] text-primary">
+            Appears in: Section 04 Portfolio Gallery &amp; Lightbox
+          </span>
+        </div>
+
+        <div className="inline-flex rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-950 p-1">
+          <button
+            type="button"
+            onClick={() => handleModeSwitch("bento_pure")}
+            className={`rounded-lg px-3 py-1.5 font-mono text-xs transition-colors ${
+              galleryMode === "bento_pure"
+                ? "bg-primary text-white font-semibold"
+                : "text-slate-600 dark:text-slate-300"
+            }`}
+          >
+            Pure Visual Bento Grid
+          </button>
+          <button
+            type="button"
+            onClick={() => handleModeSwitch("lab_captions")}
+            className={`rounded-lg px-3 py-1.5 font-mono text-xs transition-colors ${
+              galleryMode === "lab_captions"
+                ? "bg-primary text-white font-semibold"
+                : "text-slate-600 dark:text-slate-300"
+            }`}
+          >
+            Lab Architecture Captions
+          </button>
+        </div>
+      </div>
+
+      {/* Upload Form */}
       <form
         onSubmit={handleAddImage}
         className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-6 space-y-4"
       >
-        <div className="flex items-center gap-2">
-          <ImagePlus className="h-5 w-5 text-primary" />
-          <h2 className="text-base font-bold text-slate-900 dark:text-white">
-            Upload New Gallery Image (SEO Enforced)
-          </h2>
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <ImagePlus className="h-5 w-5 text-primary" />
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Upload Photo or Lab Visual (SEO Enforced)
+            </h2>
+          </div>
+          <span className="inline-block rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 font-mono text-[11px] text-primary">
+            Appears in: Section 04 Bento/Lab Gallery &amp; Google ImageGallery JSON-LD
+          </span>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block font-mono text-xs mb-1">Title *</label>
+            <label className="block font-mono text-xs mb-1">
+              Title *{" "}
+              <span className="text-slate-400">(JSON-LD &amp; Lab Mode)</span>
+            </label>
             <input
               required
               value={title}
@@ -267,7 +440,10 @@ export function GalleryManagerTab({
             />
           </div>
           <div>
-            <label className="block font-mono text-xs mb-1">Category *</label>
+            <label className="block font-mono text-xs mb-1">
+              Category *{" "}
+              <span className="text-slate-400">(Filter Tab &amp; Schema)</span>
+            </label>
             <select
               required
               value={category}
@@ -283,7 +459,8 @@ export function GalleryManagerTab({
           </div>
           <div>
             <label className="block font-mono text-xs mb-1">
-              Mandatory SEO Alt Text *
+              Mandatory SEO Alt Text *{" "}
+              <span className="text-slate-400">(&lt;img alt&gt; for Google Images)</span>
             </label>
             <input
               required
@@ -295,13 +472,14 @@ export function GalleryManagerTab({
           </div>
           <div>
             <label className="block font-mono text-xs mb-1">
-              Mandatory Caption *
+              Mandatory Caption *{" "}
+              <span className="text-slate-400">(Schema &amp; Lab Mode)</span>
             </label>
             <input
               required
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
-              placeholder="Detailed caption displayed in figcaption & JSON-LD"
+              placeholder="Detailed caption stored in JSON-LD & Lab view"
               className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm"
             />
           </div>
@@ -350,8 +528,9 @@ export function GalleryManagerTab({
         </div>
       </form>
 
+      {/* Existing Photos Grid with Reorder & Delete */}
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {images.map((item) => (
+        {sorted.map((item, idx) => (
           <div
             key={item.id}
             className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface overflow-hidden flex flex-col justify-between"
@@ -364,6 +543,26 @@ export function GalleryManagerTab({
                 sizes="(max-width: 768px) 100vw, 33vw"
                 className="object-cover"
               />
+              <div className="absolute top-2.5 right-2.5 flex items-center gap-1">
+                <button
+                  type="button"
+                  disabled={idx === 0}
+                  onClick={() => handleMove(idx, -1)}
+                  className="rounded-md bg-slate-950/80 border border-slate-700 p-1 text-slate-200 hover:border-primary disabled:opacity-30"
+                  title="Move earlier in Bento grid"
+                >
+                  <ArrowUp className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  disabled={idx === sorted.length - 1}
+                  onClick={() => handleMove(idx, 1)}
+                  className="rounded-md bg-slate-950/80 border border-slate-700 p-1 text-slate-200 hover:border-primary disabled:opacity-30"
+                  title="Move later in Bento grid"
+                >
+                  <ArrowDown className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
 
             <div className="p-4 space-y-2.5">
@@ -371,7 +570,7 @@ export function GalleryManagerTab({
                 value={item.title}
                 onChange={(e) =>
                   onImagesChange(
-                    images.map((i) =>
+                    sorted.map((i) =>
                       i.id === item.id ? { ...i, title: e.target.value } : i
                     )
                   )
@@ -382,7 +581,7 @@ export function GalleryManagerTab({
                 value={item.alt_text}
                 onChange={(e) =>
                   onImagesChange(
-                    images.map((i) =>
+                    sorted.map((i) =>
                       i.id === item.id ? { ...i, alt_text: e.target.value } : i
                     )
                   )
@@ -394,7 +593,7 @@ export function GalleryManagerTab({
                 value={item.caption}
                 onChange={(e) =>
                   onImagesChange(
-                    images.map((i) =>
+                    sorted.map((i) =>
                       i.id === item.id ? { ...i, caption: e.target.value } : i
                     )
                   )
@@ -406,7 +605,7 @@ export function GalleryManagerTab({
                 value={item.category}
                 onChange={(e) =>
                   onImagesChange(
-                    images.map((i) =>
+                    sorted.map((i) =>
                       i.id === item.id ? { ...i, category: e.target.value } : i
                     )
                   )

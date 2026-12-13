@@ -36,6 +36,10 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     monoFont: "JetBrains Mono",
   },
   require_2fa: false,
+  resume_url: "",
+  resume_label: "Download Resume (PDF)",
+  show_resume: true,
+  gallery_mode: "bento_pure",
 };
 
 export const DEFAULT_CMS_SECTIONS: CmsSection[] = [
