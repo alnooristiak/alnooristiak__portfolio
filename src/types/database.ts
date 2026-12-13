@@ -7,6 +7,17 @@ export type SocialLinks = {
   x: string;
 };
 
+export type SocialLinkRecord = {
+  id: string;
+  platform: string;
+  handle: string;
+  url: string;
+  icon_name: string;
+  is_active: boolean;
+  display_order: number;
+  created_at?: string;
+};
+
 export type ThemeConfig = {
   primaryColor: string;
   accentColor: string;

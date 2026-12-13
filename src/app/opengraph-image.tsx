@@ -1,8 +1,8 @@
 import { ImageResponse } from "next/og";
 import { getPortfolioData } from "@/lib/data";
 
-export const runtime = "nodejs";
-export const alt = "Al Noor Istiak — Azure Big Data, Cloud, DevOps & MLOps Engineer";
+export const alt =
+  "Al Noor Istiak — Azure Big Data, Cloud, DevOps & MLOps Engineer";
 export const size = {
   width: 1200,
   height: 630,
@@ -26,7 +26,6 @@ export default async function OpenGraphImage() {
           padding: "56px 64px",
           background: "#090D16",
           color: "#F8FAFC",
-          fontFamily: "monospace",
           border: `2px solid ${primary}`,
         }}
       >
@@ -46,18 +45,18 @@ export default async function OpenGraphImage() {
               color: accent,
             }}
           >
-            <span
+            <div
               style={{
+                display: "flex",
                 width: "14px",
                 height: "14px",
-                borderRadius: "9999px",
+                borderRadius: "7px",
                 background: accent,
-                display: "inline-block",
               }}
             />
-            AZURE CLOUD CONTROL PLANE // ONLINE
+            <div>AZURE CLOUD CONTROL PLANE // ONLINE</div>
           </div>
-          <div style={{ fontSize: "18px", color: "#94A3B8" }}>
+          <div style={{ display: "flex", fontSize: "18px", color: "#94A3B8" }}>
             Ctrl+K · CLI Telemetry
           </div>
         </div>
@@ -65,9 +64,9 @@ export default async function OpenGraphImage() {
         <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
           <div
             style={{
+              display: "flex",
               fontSize: "64px",
               fontWeight: 800,
-              letterSpacing: "-0.02em",
               lineHeight: 1.08,
             }}
           >
@@ -75,6 +74,7 @@ export default async function OpenGraphImage() {
           </div>
           <div
             style={{
+              display: "flex",
               fontSize: "30px",
               color: "#38BDF8",
               fontWeight: 600,
@@ -84,6 +84,7 @@ export default async function OpenGraphImage() {
           </div>
           <div
             style={{
+              display: "flex",
               fontSize: "22px",
               color: "#CBD5E1",
               maxWidth: "960px",
@@ -102,21 +103,26 @@ export default async function OpenGraphImage() {
             color: "#E2E8F0",
           }}
         >
-          {["ADF & Event Hubs", "ADLS Gen2", "Databricks Delta", "AKS & MLOps", "Terraform"].map(
-            (chip) => (
-              <div
-                key={chip}
-                style={{
-                  padding: "10px 18px",
-                  borderRadius: "8px",
-                  background: "#111827",
-                  border: "1px solid #1E293B",
-                }}
-              >
-                {chip}
-              </div>
-            )
-          )}
+          {[
+            "ADF & Event Hubs",
+            "ADLS Gen2",
+            "Databricks Delta",
+            "AKS & MLOps",
+            "Terraform",
+          ].map((chip) => (
+            <div
+              key={chip}
+              style={{
+                display: "flex",
+                padding: "10px 18px",
+                borderRadius: "8px",
+                background: "#111827",
+                border: "1px solid #1E293B",
+              }}
+            >
+              {chip}
+            </div>
+          ))}
         </div>
       </div>
     ),

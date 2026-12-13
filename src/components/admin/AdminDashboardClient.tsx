@@ -10,6 +10,7 @@ import {
   Image as ImageIcon,
   LogOut,
   Palette,
+  Share2,
   ShieldCheck,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -18,6 +19,7 @@ import { GalleryManagerTab } from "@/components/admin/GalleryManagerTab";
 import { ThemeCustomizerTab } from "@/components/admin/ThemeCustomizerTab";
 import { AnalyticsTab } from "@/components/admin/AnalyticsTab";
 import { SecurityTab } from "@/components/admin/SecurityTab";
+import { SocialLinksTab } from "@/components/admin/SocialLinksTab";
 import type {
   CmsSection,
   GalleryImage,
@@ -25,10 +27,11 @@ import type {
   PipelineNodeRecord,
   ProjectRecord,
   SiteSettings,
+  SocialLinkRecord,
   VisitorLog,
 } from "@/types/database";
 
-type TabId = "cms" | "gallery" | "theme" | "analytics" | "security";
+type TabId = "cms" | "socials" | "gallery" | "theme" | "analytics" | "security";
 
 export function AdminDashboardClient({
   userEmail,
@@ -38,6 +41,7 @@ export function AdminDashboardClient({
   initialPipelineNodes,
   initialProjects,
   initialGallery,
+  initialSocialLinks,
   initialSubscribers,
   initialVisitorLogs,
 }: {
@@ -48,6 +52,7 @@ export function AdminDashboardClient({
   initialPipelineNodes: PipelineNodeRecord[];
   initialProjects: ProjectRecord[];
   initialGallery: GalleryImage[];
+  initialSocialLinks: SocialLinkRecord[];
   initialSubscribers: NewsletterSubscriber[];
   initialVisitorLogs: VisitorLog[];
 }) {
@@ -59,6 +64,8 @@ export function AdminDashboardClient({
     useState<PipelineNodeRecord[]>(initialPipelineNodes);
   const [projects, setProjects] = useState<ProjectRecord[]>(initialProjects);
   const [gallery, setGallery] = useState<GalleryImage[]>(initialGallery);
+  const [socialLinks, setSocialLinks] =
+    useState<SocialLinkRecord[]>(initialSocialLinks);
   const [subscribers, setSubscribers] =
     useState<NewsletterSubscriber[]>(initialSubscribers);
   const [visitorLogs] = useState<VisitorLog[]>(initialVisitorLogs);
@@ -80,6 +87,7 @@ export function AdminDashboardClient({
 
   const tabs: { id: TabId; label: string; icon: typeof FileText }[] = [
     { id: "cms", label: "Rich Text CMS & Identity", icon: FileText },
+    { id: "socials", label: "Social Links", icon: Share2 },
     { id: "gallery", label: "Image & Gallery Manager", icon: ImageIcon },
     { id: "theme", label: "Theme & Font Customizer", icon: Palette },
     { id: "analytics", label: "Audience & Geo Analytics", icon: BarChart3 },
@@ -179,6 +187,14 @@ export function AdminDashboardClient({
             onPipelineNodesChange={setPipelineNodes}
             projects={projects}
             onProjectsChange={setProjects}
+            onNotify={notify}
+          />
+        )}
+
+        {activeTab === "socials" && (
+          <SocialLinksTab
+            socialLinks={socialLinks}
+            onSocialLinksChange={setSocialLinks}
             onNotify={notify}
           />
         )}

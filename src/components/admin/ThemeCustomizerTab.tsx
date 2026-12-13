@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Palette, RotateCcw, Save } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { MONO_FONT_OPTIONS, SANS_FONT_OPTIONS } from "@/lib/fonts";
+import { MONO_FONT_OPTIONS, SANS_FONT_OPTIONS } from "@/lib/font-options";
 import { DEFAULT_SITE_SETTINGS } from "@/lib/default-data";
 import { useThemeEngine } from "@/components/ThemeProvider";
 import type { SiteSettings, ThemeConfig } from "@/types/database";

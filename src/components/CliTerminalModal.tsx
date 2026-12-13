@@ -9,6 +9,7 @@ import type {
   PipelineNodeRecord,
   ProjectRecord,
   SiteSettings,
+  SocialLinkRecord,
 } from "@/types/database";
 
 type LogEntry = {
@@ -22,6 +23,7 @@ export function CliTerminalModal({
   open,
   onClose,
   settings,
+  socialLinks,
   heroBioHtml,
   projects,
   pipelineNodes,
@@ -30,6 +32,7 @@ export function CliTerminalModal({
   open: boolean;
   onClose: () => void;
   settings: SiteSettings;
+  socialLinks: SocialLinkRecord[];
   heroBioHtml: string;
   projects: ProjectRecord[];
   pipelineNodes: PipelineNodeRecord[];
@@ -128,9 +131,16 @@ export function CliTerminalModal({
           `[${idx + 1}] (${g.category}) ${g.title} -> /#image-${g.slug}`
       );
     } else if (lower === "socials") {
-      lines = Object.entries(settings.social_links)
-        .filter(([, url]) => Boolean(url))
-        .map(([k, url]) => `${k.padEnd(10, " ")} : ${url}`);
+      const active = socialLinks
+        .filter((s) => s.is_active && s.url.trim().length > 0)
+        .sort((a, b) => a.display_order - b.display_order);
+      lines =
+        active.length > 0
+          ? active.map(
+              (s) =>
+                `${s.platform.padEnd(11, " ")} ${(s.handle || "").padEnd(18, " ")} : ${s.url}`
+            )
+          : ["No active social links configured."];
     } else if (lower === "theme dark") {
       setMode("dark");
       lines = ["Color mode switched to DARK."];

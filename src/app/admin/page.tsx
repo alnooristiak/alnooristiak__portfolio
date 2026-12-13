@@ -52,6 +52,7 @@ export default async function AdminPage() {
       initialPipelineNodes={bundle.pipelineNodes}
       initialProjects={bundle.projects}
       initialGallery={bundle.galleryImages}
+      initialSocialLinks={bundle.socialLinks}
       initialSubscribers={subscribers}
       initialVisitorLogs={visitorLogs}
     />

@@ -1,5 +1,5 @@
 import type { ThemeConfig } from "@/types/database";
-import { resolveMonoCssVar, resolveSansCssVar } from "@/lib/fonts";
+import { resolveMonoCssVar, resolveSansCssVar } from "@/lib/font-options";
 
 export function hexToRgbTuple(hex: string, fallback = "0 120 212"): string {
   const cleaned = (hex || "").replace("#", "").trim();

@@ -9,7 +9,8 @@ import {
   MapPin,
   Terminal,
 } from "lucide-react";
-import type { CmsSection, SiteSettings } from "@/types/database";
+import { SocialIcon } from "@/components/SocialIcon";
+import type { CmsSection, SiteSettings, SocialLinkRecord } from "@/types/database";
 
 const TELEMETRY_KPI = [
   {
@@ -40,23 +41,20 @@ const TELEMETRY_KPI = [
 
 export function TelemetryHero({
   settings,
+  socialLinks,
   heroBio,
   aboutNarrative,
   onOpenCli,
 }: {
   settings: SiteSettings;
+  socialLinks: SocialLinkRecord[];
   heroBio?: CmsSection;
   aboutNarrative?: CmsSection;
   onOpenCli?: () => void;
 }) {
-  const socialItems = [
-    { key: "linkedin", label: "LinkedIn", url: settings.social_links.linkedin },
-    { key: "github", label: "GitHub", url: settings.social_links.github },
-    { key: "figma", label: "Figma", url: settings.social_links.figma },
-    { key: "facebook", label: "Facebook", url: settings.social_links.facebook },
-    { key: "instagram", label: "Instagram", url: settings.social_links.instagram },
-    { key: "x", label: "X / Twitter", url: settings.social_links.x },
-  ].filter((item) => item.url && item.url.trim().length > 0);
+  const activeSocials = socialLinks
+    .filter((item) => item.is_active && item.url.trim().length > 0)
+    .sort((a, b) => a.display_order - b.display_order);
 
   return (
     <section id="overview" className="relative pt-10 pb-12 sm:pt-14">
@@ -119,15 +117,21 @@ export function TelemetryHero({
 
           {/* Social Links (rel="me" for Google Entity Verification) */}
           <div className="mt-6 flex flex-wrap items-center gap-2.5">
-            {socialItems.map((social) => (
+            {activeSocials.map((social) => (
               <a
-                key={social.key}
+                key={social.id}
                 href={social.url}
                 target="_blank"
                 rel="me noopener noreferrer"
+                title={
+                  social.handle
+                    ? `${social.platform} (${social.handle})`
+                    : social.platform
+                }
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/70 px-3 py-1.5 font-mono text-xs text-slate-700 dark:text-slate-200 hover:border-primary hover:text-primary transition-colors"
               >
-                <span>{social.label}</span>
+                <SocialIcon name={social.icon_name} className="h-3.5 w-3.5 text-primary" />
+                <span>{social.platform}</span>
                 <ExternalLink className="h-3 w-3 opacity-60" />
               </a>
             ))}

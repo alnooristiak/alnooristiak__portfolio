@@ -7,6 +7,7 @@ import { TelemetryHero } from "@/components/TelemetryHero";
 import { ProjectsGrid } from "@/components/ProjectsGrid";
 import { LabGallery } from "@/components/LabGallery";
 import { NewsletterForm } from "@/components/NewsletterForm";
+import { SocialIcon } from "@/components/SocialIcon";
 import type { PortfolioBundle } from "@/lib/data";
 
 const PipelineArchitecture = dynamic(
@@ -48,7 +49,18 @@ export function PortfolioShell({ data }: { data: PortfolioBundle }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const { settings, sections, pipelineNodes, projects, galleryImages } = data;
+  const {
+    settings,
+    sections,
+    pipelineNodes,
+    projects,
+    galleryImages,
+    socialLinks,
+  } = data;
+
+  const activeSocials = socialLinks
+    .filter((item) => item.is_active && item.url.trim().length > 0)
+    .sort((a, b) => a.display_order - b.display_order);
 
   return (
     <div className="min-h-screen bg-grid-pattern bg-grid-24">
@@ -60,6 +72,7 @@ export function PortfolioShell({ data }: { data: PortfolioBundle }) {
       <main className="mx-auto max-w-7xl px-4 sm:px-6 pb-16">
         <TelemetryHero
           settings={settings}
+          socialLinks={socialLinks}
           heroBio={sections.hero_bio}
           aboutNarrative={sections.about_narrative}
           onOpenCli={() => setCliOpen(true)}
@@ -123,6 +136,28 @@ export function PortfolioShell({ data }: { data: PortfolioBundle }) {
             &copy; {new Date().getFullYear()} {settings.full_name} · Azure Big
             Data, Cloud, DevOps &amp; MLOps Engineer
           </span>
+          {activeSocials.length > 0 && (
+            <div className="flex flex-wrap items-center gap-3">
+              {activeSocials.map((social) => (
+                <a
+                  key={social.id}
+                  href={social.url}
+                  target="_blank"
+                  rel="me noopener noreferrer"
+                  aria-label={social.platform}
+                  title={
+                    social.handle
+                      ? `${social.platform} (${social.handle})`
+                      : social.platform
+                  }
+                  className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400 hover:text-primary transition-colors"
+                >
+                  <SocialIcon name={social.icon_name} className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">{social.platform}</span>
+                </a>
+              ))}
+            </div>
+          )}
           <span>Press Ctrl+K for interactive CLI · Built on Next.js + Supabase</span>
         </div>
       </footer>
@@ -132,6 +167,7 @@ export function PortfolioShell({ data }: { data: PortfolioBundle }) {
           open={cliOpen}
           onClose={() => setCliOpen(false)}
           settings={settings}
+          socialLinks={socialLinks}
           heroBioHtml={sections.hero_bio?.content_html || settings.tagline}
           projects={projects}
           pipelineNodes={pipelineNodes}

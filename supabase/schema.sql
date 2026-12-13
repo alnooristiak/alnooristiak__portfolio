@@ -122,10 +122,23 @@ CREATE TABLE IF NOT EXISTS public.visitor_logs (
   visited_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- 8. Dynamic Social Links (Hero, Footer, CLI & Schema.org sameAs)
+CREATE TABLE IF NOT EXISTS public.social_links (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  platform TEXT NOT NULL,
+  handle TEXT NOT NULL DEFAULT '',
+  url TEXT NOT NULL,
+  icon_name TEXT NOT NULL DEFAULT 'Globe',
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  display_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE INDEX IF NOT EXISTS idx_visitor_logs_visited_at ON public.visitor_logs (visited_at DESC);
 CREATE INDEX IF NOT EXISTS idx_visitor_logs_country ON public.visitor_logs (country);
 CREATE INDEX IF NOT EXISTS idx_gallery_images_category ON public.gallery_images (category);
 CREATE INDEX IF NOT EXISTS idx_cms_sections_key ON public.cms_sections (section_key);
+CREATE INDEX IF NOT EXISTS idx_social_links_order ON public.social_links (display_order ASC);
 
 -- ============================================================================
 -- Updated-At Trigger
@@ -168,6 +181,7 @@ ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.gallery_images ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.newsletter_subscribers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.visitor_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.social_links ENABLE ROW LEVEL SECURITY;
 
 -- Public Read Policies for Portfolio Content
 CREATE POLICY "Public read site_settings" ON public.site_settings FOR SELECT USING (true);
@@ -175,6 +189,7 @@ CREATE POLICY "Public read cms_sections" ON public.cms_sections FOR SELECT USING
 CREATE POLICY "Public read pipeline_nodes" ON public.pipeline_nodes FOR SELECT USING (true);
 CREATE POLICY "Public read projects" ON public.projects FOR SELECT USING (true);
 CREATE POLICY "Public read gallery_images" ON public.gallery_images FOR SELECT USING (true);
+CREATE POLICY "Public read social_links" ON public.social_links FOR SELECT USING (true);
 
 -- Authenticated Admin Full Access on Portfolio Tables
 CREATE POLICY "Admin write site_settings" ON public.site_settings FOR ALL TO authenticated USING (true) WITH CHECK (true);
@@ -182,6 +197,7 @@ CREATE POLICY "Admin write cms_sections" ON public.cms_sections FOR ALL TO authe
 CREATE POLICY "Admin write pipeline_nodes" ON public.pipeline_nodes FOR ALL TO authenticated USING (true) WITH CHECK (true);
 CREATE POLICY "Admin write projects" ON public.projects FOR ALL TO authenticated USING (true) WITH CHECK (true);
 CREATE POLICY "Admin write gallery_images" ON public.gallery_images FOR ALL TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Admin write social_links" ON public.social_links FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
 -- Newsletter: Public insert, Admin read/delete
 CREATE POLICY "Public insert newsletter_subscribers" ON public.newsletter_subscribers FOR INSERT WITH CHECK (true);
@@ -350,3 +366,15 @@ INSERT INTO public.projects (slug, title, summary_html, architecture_stack, metr
   3
 )
 ON CONFLICT (slug) DO NOTHING;
+
+INSERT INTO public.social_links (platform, handle, url, icon_name, is_active, display_order)
+SELECT v.platform, v.handle, v.url, v.icon_name, v.is_active, v.display_order
+FROM (VALUES
+  ('LinkedIn', 'in/al-noor-istiak', 'https://www.linkedin.com/in/al-noor-istiak', 'Linkedin', TRUE, 1),
+  ('GitHub', '@al-noor-istiak', 'https://github.com/al-noor-istiak', 'Github', TRUE, 2),
+  ('Figma', '@alnooristiak', 'https://www.figma.com/@alnooristiak', 'Figma', TRUE, 3),
+  ('X', '@alnooristiak', 'https://x.com/alnooristiak', 'Twitter', TRUE, 4),
+  ('Instagram', '@alnooristiak', 'https://www.instagram.com/alnooristiak', 'Instagram', TRUE, 5),
+  ('Facebook', 'alnooristiak', 'https://www.facebook.com/alnooristiak', 'Facebook', TRUE, 6)
+) AS v(platform, handle, url, icon_name, is_active, display_order)
+WHERE NOT EXISTS (SELECT 1 FROM public.social_links);

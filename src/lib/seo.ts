@@ -1,4 +1,8 @@
-import type { GalleryImage, SiteSettings } from "@/types/database";
+import type {
+  GalleryImage,
+  SiteSettings,
+  SocialLinkRecord,
+} from "@/types/database";
 
 export function getSiteUrl(): string {
   return (
@@ -31,12 +35,21 @@ export function toAbsoluteUrl(urlOrPath: string): string {
 export function buildStructuredData(
   settings: SiteSettings,
   heroBioHtml: string,
-  galleryImages: GalleryImage[]
+  galleryImages: GalleryImage[],
+  socialLinks: SocialLinkRecord[] = []
 ) {
   const siteUrl = getSiteUrl();
-  const sameAs = Object.values(settings.social_links || {}).filter(
-    (url) => typeof url === "string" && url.trim().length > 0
-  );
+  const activeDynamicUrls = socialLinks
+    .filter((item) => item.is_active && typeof item.url === "string" && item.url.trim().length > 0)
+    .sort((a, b) => a.display_order - b.display_order)
+    .map((item) => item.url.trim());
+
+  const sameAs =
+    socialLinks.length > 0
+      ? activeDynamicUrls
+      : Object.values(settings.social_links || {}).filter(
+          (url) => typeof url === "string" && url.trim().length > 0
+        );
 
   const profileImages = galleryImages
     .filter((img) => img.is_profile_featured || img.category.toLowerCase() === "profile")

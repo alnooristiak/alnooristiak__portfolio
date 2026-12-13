@@ -6,6 +6,7 @@ import {
   DEFAULT_PIPELINE_NODES,
   DEFAULT_PROJECTS,
   DEFAULT_SITE_SETTINGS,
+  DEFAULT_SOCIAL_LINKS,
 } from "@/lib/default-data";
 import type {
   CmsSection,
@@ -13,6 +14,7 @@ import type {
   PipelineNodeRecord,
   ProjectRecord,
   SiteSettings,
+  SocialLinkRecord,
 } from "@/types/database";
 
 export type PortfolioBundle = {
@@ -22,6 +24,7 @@ export type PortfolioBundle = {
   pipelineNodes: PipelineNodeRecord[];
   projects: ProjectRecord[];
   galleryImages: GalleryImage[];
+  socialLinks: SocialLinkRecord[];
   supabaseConnected: boolean;
 };
 
@@ -40,6 +43,7 @@ export async function getPortfolioData(): Promise<PortfolioBundle> {
       pipelineNodes: DEFAULT_PIPELINE_NODES,
       projects: DEFAULT_PROJECTS,
       galleryImages: DEFAULT_GALLERY_IMAGES,
+      socialLinks: DEFAULT_SOCIAL_LINKS,
       supabaseConnected: false,
     };
   }
@@ -53,12 +57,14 @@ export async function getPortfolioData(): Promise<PortfolioBundle> {
       nodesRes,
       projectsRes,
       galleryRes,
+      socialRes,
     ] = await Promise.all([
       supabase.from("site_settings").select("*").eq("id", 1).maybeSingle(),
       supabase.from("cms_sections").select("*").order("sort_order", { ascending: true }),
       supabase.from("pipeline_nodes").select("*").order("sort_order", { ascending: true }),
       supabase.from("projects").select("*").order("sort_order", { ascending: true }),
       supabase.from("gallery_images").select("*").order("sort_order", { ascending: true }),
+      supabase.from("social_links").select("*").order("display_order", { ascending: true }),
     ]);
 
     const settings: SiteSettings = settingsRes.data
@@ -100,6 +106,11 @@ export async function getPortfolioData(): Promise<PortfolioBundle> {
         ? galleryRes.data
         : DEFAULT_GALLERY_IMAGES;
 
+    const socialLinks: SocialLinkRecord[] =
+      socialRes.data && socialRes.data.length > 0
+        ? socialRes.data
+        : DEFAULT_SOCIAL_LINKS;
+
     return {
       settings,
       sections,
@@ -107,6 +118,7 @@ export async function getPortfolioData(): Promise<PortfolioBundle> {
       pipelineNodes,
       projects,
       galleryImages,
+      socialLinks,
       supabaseConnected: true,
     };
   } catch {
@@ -117,6 +129,7 @@ export async function getPortfolioData(): Promise<PortfolioBundle> {
       pipelineNodes: DEFAULT_PIPELINE_NODES,
       projects: DEFAULT_PROJECTS,
       galleryImages: DEFAULT_GALLERY_IMAGES,
+      socialLinks: DEFAULT_SOCIAL_LINKS,
       supabaseConnected: false,
     };
   }

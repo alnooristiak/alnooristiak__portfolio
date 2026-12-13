@@ -88,13 +88,14 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { settings, sections, galleryImages } = await getPortfolioData();
+  const { settings, sections, galleryImages, socialLinks } = await getPortfolioData();
   const fontClasses = getAllFontVariablesClassName();
   const cssVars = buildThemeCssVariables(settings.theme_config);
   const structuredData = buildStructuredData(
     settings,
     sections.hero_bio?.content_html || settings.tagline,
-    galleryImages
+    galleryImages,
+    socialLinks
   );
   const defaultDark = settings.theme_config.defaultMode !== "light";
 

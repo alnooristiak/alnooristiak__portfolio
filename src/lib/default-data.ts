@@ -4,6 +4,7 @@ import type {
   PipelineNodeRecord,
   ProjectRecord,
   SiteSettings,
+  SocialLinkRecord,
 } from "@/types/database";
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
@@ -287,5 +288,62 @@ export const DEFAULT_GALLERY_IMAGES: GalleryImage[] = [
     height: 750,
     is_profile_featured: false,
     sort_order: 3,
+  },
+];
+
+export const DEFAULT_SOCIAL_LINKS: SocialLinkRecord[] = [
+  {
+    id: "social-linkedin",
+    platform: "LinkedIn",
+    handle: "in/al-noor-istiak",
+    url: "https://www.linkedin.com/in/al-noor-istiak",
+    icon_name: "Linkedin",
+    is_active: true,
+    display_order: 1,
+  },
+  {
+    id: "social-github",
+    platform: "GitHub",
+    handle: "@al-noor-istiak",
+    url: "https://github.com/al-noor-istiak",
+    icon_name: "Github",
+    is_active: true,
+    display_order: 2,
+  },
+  {
+    id: "social-figma",
+    platform: "Figma",
+    handle: "@alnooristiak",
+    url: "https://www.figma.com/@alnooristiak",
+    icon_name: "Figma",
+    is_active: true,
+    display_order: 3,
+  },
+  {
+    id: "social-x",
+    platform: "X",
+    handle: "@alnooristiak",
+    url: "https://x.com/alnooristiak",
+    icon_name: "Twitter",
+    is_active: true,
+    display_order: 4,
+  },
+  {
+    id: "social-instagram",
+    platform: "Instagram",
+    handle: "@alnooristiak",
+    url: "https://www.instagram.com/alnooristiak",
+    icon_name: "Instagram",
+    is_active: true,
+    display_order: 5,
+  },
+  {
+    id: "social-facebook",
+    platform: "Facebook",
+    handle: "alnooristiak",
+    url: "https://www.facebook.com/alnooristiak",
+    icon_name: "Facebook",
+    is_active: true,
+    display_order: 6,
   },
 ];

@@ -46,11 +46,10 @@ export function CmsTab({
       location: settings.location,
       profile_image_url: settings.profile_image_url,
       profile_image_alt: settings.profile_image_alt,
-      social_links: settings.social_links,
     });
     setSaving(false);
     if (error) onNotify(error.message, true);
-    else onNotify("Identity, SEO bio & social links saved to Supabase.");
+    else onNotify("Identity & SEO profile image settings saved to Supabase.");
   };
 
   const saveSection = async (sec: CmsSection) => {
@@ -154,10 +153,10 @@ export function CmsTab({
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
-              Identity, Profile Image &amp; Schema.org Socials (sameAs)
+              Identity &amp; Profile Image Settings
             </h2>
             <p className="font-mono text-xs text-slate-500">
-              Updates both the header/hero and Schema.org Person JSON-LD graph.
+              Updates header/hero identity and Schema.org Person profile image. Manage social URLs in the Social Links tab.
             </p>
           </div>
           <button
@@ -251,36 +250,6 @@ export function CmsTab({
               className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm"
             />
           </div>
-        </div>
-
-        <div className="pt-2 border-t border-slate-200 dark:border-slate-800 grid gap-3 sm:grid-cols-3">
-          {(
-            [
-              ["linkedin", "LinkedIn URL"],
-              ["github", "GitHub URL"],
-              ["figma", "Figma URL"],
-              ["facebook", "Facebook URL"],
-              ["instagram", "Instagram URL"],
-              ["x", "X (Twitter) URL"],
-            ] as const
-          ).map(([key, label]) => (
-            <div key={key}>
-              <label className="block font-mono text-[11px] mb-1">{label}</label>
-              <input
-                value={settings.social_links[key] || ""}
-                onChange={(e) =>
-                  onSettingsChange({
-                    ...settings,
-                    social_links: {
-                      ...settings.social_links,
-                      [key]: e.target.value,
-                    },
-                  })
-                }
-                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-1.5 font-mono text-xs"
-              />
-            </div>
-          ))}
         </div>
       </div>
 
