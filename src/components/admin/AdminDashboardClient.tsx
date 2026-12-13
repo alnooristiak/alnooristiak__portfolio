@@ -23,6 +23,8 @@ import { SecurityTab } from "@/components/admin/SecurityTab";
 import { SocialLinksTab } from "@/components/admin/SocialLinksTab";
 import { SkillsManagerTab } from "@/components/admin/SkillsManagerTab";
 import type {
+  AdminRole,
+  AdminUserRecord,
   CmsSection,
   ContactMessage,
   CredentialRecord,
@@ -47,6 +49,7 @@ type TabId =
 
 export function AdminDashboardClient({
   userEmail,
+  currentAdminRole,
   supabaseConnected,
   initialSettings,
   initialSections,
@@ -56,11 +59,13 @@ export function AdminDashboardClient({
   initialSocialLinks,
   initialSkillCategories,
   initialCredentials,
+  initialAdminUsers,
   initialSubscribers,
   initialContactMessages,
   initialVisitorLogs,
 }: {
   userEmail: string;
+  currentAdminRole: AdminRole;
   supabaseConnected: boolean;
   initialSettings: SiteSettings;
   initialSections: CmsSection[];
@@ -70,6 +75,7 @@ export function AdminDashboardClient({
   initialSocialLinks: SocialLinkRecord[];
   initialSkillCategories: SkillCategoryRecord[];
   initialCredentials: CredentialRecord[];
+  initialAdminUsers: AdminUserRecord[];
   initialSubscribers: NewsletterSubscriber[];
   initialContactMessages: ContactMessage[];
   initialVisitorLogs: VisitorLog[];
@@ -89,6 +95,8 @@ export function AdminDashboardClient({
   );
   const [credentials, setCredentials] =
     useState<CredentialRecord[]>(initialCredentials);
+  const [adminUsers, setAdminUsers] =
+    useState<AdminUserRecord[]>(initialAdminUsers);
   const [subscribers, setSubscribers] =
     useState<NewsletterSubscriber[]>(initialSubscribers);
   const [contactMessages, setContactMessages] = useState<ContactMessage[]>(
@@ -144,8 +152,15 @@ export function AdminDashboardClient({
               <div className="text-sm font-bold text-slate-900 dark:text-white">
                 Control Plane Admin Dashboard
               </div>
-              <div className="font-mono text-[11px] text-slate-500">
-                {userEmail || "Preview Mode (Supabase Not Connected)"}
+              <div className="font-mono text-[11px] text-slate-500 flex items-center gap-2">
+                <span>
+                  {userEmail || "Preview Mode (Supabase Not Connected)"}
+                </span>
+                <span className="rounded bg-primary/15 border border-primary/30 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-primary">
+                  {currentAdminRole === "root"
+                    ? "ROOT OWNER"
+                    : currentAdminRole.toUpperCase()}
+                </span>
               </div>
             </div>
           </div>
@@ -287,6 +302,10 @@ export function AdminDashboardClient({
           <SecurityTab
             settings={settings}
             onSettingsChange={setSettings}
+            currentAdminRole={currentAdminRole}
+            currentUserEmail={userEmail}
+            adminUsers={adminUsers}
+            onAdminUsersChange={setAdminUsers}
             onNotify={notify}
           />
         )}

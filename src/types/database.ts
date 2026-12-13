@@ -179,3 +179,13 @@ export type CredentialRecord = {
   created_at?: string;
   updated_at?: string;
 };
+
+export type AdminRole = "root" | "admin" | "editor";
+
+export type AdminUserRecord = {
+  id: string;
+  email: string;
+  role: AdminRole;
+  added_by: string;
+  created_at: string;
+};

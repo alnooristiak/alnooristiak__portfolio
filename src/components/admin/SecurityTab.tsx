@@ -1,9 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { KeyRound, ShieldAlert, ShieldCheck, Trash2 } from "lucide-react";
+import {
+  KeyRound,
+  Lock,
+  ShieldAlert,
+  ShieldCheck,
+  Trash2,
+  UserPlus,
+  Users,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import type { SiteSettings } from "@/types/database";
+import type {
+  AdminRole,
+  AdminUserRecord,
+  SiteSettings,
+} from "@/types/database";
 
 type TotpFactor = {
   id: string;
@@ -11,13 +23,48 @@ type TotpFactor = {
   status: string;
 };
 
+const ROOT_ADMIN_EMAIL = "alnooristiak@gmail.com";
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function RoleBadge({ role }: { role: AdminRole }) {
+  if (role === "root") {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-400">
+        <Lock className="h-3 w-3" /> LOCKED · ROOT OWNER
+      </span>
+    );
+  }
+  if (role === "admin") {
+    return (
+      <span className="rounded-md border border-primary/40 bg-primary/15 px-2 py-0.5 font-mono text-[10px] font-bold text-primary">
+        ADMIN
+      </span>
+    );
+  }
+  return (
+    <span className="rounded-md border border-accent/40 bg-accent/15 px-2 py-0.5 font-mono text-[10px] font-bold text-accent">
+      EDITOR
+    </span>
+  );
+}
+
 export function SecurityTab({
   settings,
   onSettingsChange,
+  currentAdminRole,
+  currentUserEmail,
+  adminUsers,
+  onAdminUsersChange,
   onNotify,
 }: {
   settings: SiteSettings;
   onSettingsChange: (next: SiteSettings) => void;
+  currentAdminRole: AdminRole;
+  currentUserEmail: string;
+  adminUsers: AdminUserRecord[];
+  onAdminUsersChange: (next: AdminUserRecord[]) => void;
   onNotify: (msg: string, isError?: boolean) => void;
 }) {
   const [factors, setFactors] = useState<TotpFactor[]>([]);
@@ -25,7 +72,13 @@ export function SecurityTab({
   const [secret, setSecret] = useState<string>("");
   const [pendingFactorId, setPendingFactorId] = useState<string>("");
   const [verifyCode, setVerifyCode] = useState<string>("");
+  const [newAdminEmail, setNewAdminEmail] = useState("");
+  const [newAdminRole, setNewAdminRole] = useState<"admin" | "editor">("editor");
   const [busy, setBusy] = useState(false);
+
+  const canManageTeam =
+    currentAdminRole === "root" || currentAdminRole === "admin";
+  const isRoot = currentAdminRole === "root";
 
   const loadFactors = async () => {
     const supabase = createClient();
@@ -117,9 +170,283 @@ export function SecurityTab({
     onNotify("2FA factor removed.");
   };
 
+  const handleAddAdmin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!canManageTeam) {
+      onNotify("Only Root Owner or Admins can add authorized emails.", true);
+      return;
+    }
+
+    const email = newAdminEmail.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      onNotify("Please enter a valid email address.", true);
+      return;
+    }
+    if (email === ROOT_ADMIN_EMAIL) {
+      onNotify("Root Owner alnooristiak@gmail.com is permanent and immutable.", true);
+      return;
+    }
+
+    const assignedRole: "admin" | "editor" =
+      newAdminRole === "admin" && isRoot ? "admin" : "editor";
+
+    setBusy(true);
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from("admin_users")
+      .insert({
+        email,
+        role: assignedRole,
+        added_by: currentUserEmail || ROOT_ADMIN_EMAIL,
+      })
+      .select()
+      .single();
+    setBusy(false);
+
+    if (error) {
+      onNotify(error.message, true);
+      return;
+    }
+
+    if (data) {
+      onAdminUsersChange([...adminUsers, data as AdminUserRecord]);
+    }
+    setNewAdminEmail("");
+    setNewAdminRole("editor");
+    onNotify(`Added "${email}" as ${assignedRole.toUpperCase()}.`);
+  };
+
+  const handleChangeRole = async (
+    target: AdminUserRecord,
+    nextRole: "admin" | "editor"
+  ) => {
+    if (target.email.toLowerCase() === ROOT_ADMIN_EMAIL) {
+      onNotify("Root Owner role cannot be changed.", true);
+      return;
+    }
+    if (!isRoot) {
+      onNotify("Only the Root Owner can promote or demote Admin roles.", true);
+      return;
+    }
+    if (!UUID_REGEX.test(target.id)) return;
+
+    setBusy(true);
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("admin_users")
+      .update({ role: nextRole })
+      .eq("id", target.id);
+    setBusy(false);
+
+    if (error) {
+      onNotify(error.message, true);
+      return;
+    }
+
+    onAdminUsersChange(
+      adminUsers.map((a) => (a.id === target.id ? { ...a, role: nextRole } : a))
+    );
+    onNotify(`Updated "${target.email}" to ${nextRole.toUpperCase()}.`);
+  };
+
+  const handleRemoveAdmin = async (target: AdminUserRecord) => {
+    if (target.email.toLowerCase() === ROOT_ADMIN_EMAIL) {
+      onNotify("Root Owner alnooristiak@gmail.com cannot be deleted.", true);
+      return;
+    }
+    if (!canManageTeam) return;
+    if (target.role === "admin" && !isRoot) {
+      onNotify("Only Root Owner can remove Admin accounts.", true);
+      return;
+    }
+
+    if (!UUID_REGEX.test(target.id)) {
+      onAdminUsersChange(adminUsers.filter((a) => a.id !== target.id));
+      return;
+    }
+
+    setBusy(true);
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("admin_users")
+      .delete()
+      .eq("id", target.id);
+    setBusy(false);
+
+    if (error) {
+      onNotify(error.message, true);
+      return;
+    }
+
+    onAdminUsersChange(adminUsers.filter((a) => a.id !== target.id));
+    onNotify(`Removed "${target.email}" from authorized admin access.`);
+  };
+
   return (
     <div className="space-y-6">
-      {/* Global 2FA On/Off Switch */}
+      {/* 1. Admin Access & Role Management */}
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-6 space-y-5">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2">
+              <Users className="h-5 w-5 text-primary" />
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                Admin Access &amp; Role Management
+              </h2>
+            </div>
+            <span className="inline-block rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 font-mono text-[11px] text-primary">
+              Controls who can log into /admin and their permission level
+            </span>
+          </div>
+
+          <div className="font-mono text-xs text-slate-500">
+            Your Role:{" "}
+            <span className="font-bold text-primary uppercase">
+              {currentAdminRole === "root" ? "Root Owner" : currentAdminRole}
+            </span>
+          </div>
+        </div>
+
+        {!canManageTeam ? (
+          <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 font-mono text-xs text-amber-300">
+            Read-Only Mode: Editors can manage portfolio content, projects, skills, and gallery, while team access control is restricted to Admins and Root Owner.
+          </div>
+        ) : (
+          <form
+            onSubmit={handleAddAdmin}
+            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-4 space-y-3"
+          >
+            <div className="font-mono text-xs font-semibold text-slate-800 dark:text-slate-200">
+              Add Admin Email
+            </div>
+            <div className="grid gap-3 sm:grid-cols-12">
+              <input
+                type="email"
+                required
+                value={newAdminEmail}
+                onChange={(e) => setNewAdminEmail(e.target.value)}
+                placeholder="teammate@example.com"
+                className="sm:col-span-6 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
+              />
+              <select
+                value={newAdminRole}
+                onChange={(e) =>
+                  setNewAdminRole(
+                    e.target.value === "admin" && isRoot ? "admin" : "editor"
+                  )
+                }
+                className="sm:col-span-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-mono text-xs"
+              >
+                <option value="editor">Editor (CMS &amp; Content)</option>
+                {isRoot && (
+                  <option value="admin">Admin (Full Access)</option>
+                )}
+              </select>
+              <button
+                type="submit"
+                disabled={busy}
+                className="sm:col-span-3 inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 font-mono text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
+              >
+                <UserPlus className="h-3.5 w-3.5" /> Add Email
+              </button>
+            </div>
+            <p className="font-mono text-[11px] text-slate-500">
+              Note: Newly added emails must also have a login account created in{" "}
+              <strong>Supabase Authentication → Users</strong> (or via invite/signup) to sign in at{" "}
+              <code>/admin/login</code>.
+            </p>
+          </form>
+        )}
+
+        {/* Authorized Admins Table */}
+        <div className="overflow-x-auto">
+          <table className="w-full text-left font-mono text-xs">
+            <thead>
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                <th className="py-2.5 pr-4">Email</th>
+                <th className="py-2.5 pr-4">Role</th>
+                <th className="py-2.5 pr-4">Added By</th>
+                <th className="py-2.5 pr-4">Added On</th>
+                <th className="py-2.5 text-right">Controls</th>
+              </tr>
+            </thead>
+            <tbody>
+              {adminUsers.map((member) => {
+                const isImmutableRoot =
+                  member.email.trim().toLowerCase() === ROOT_ADMIN_EMAIL ||
+                  member.role === "root";
+                const canModifyRow =
+                  !isImmutableRoot &&
+                  canManageTeam &&
+                  (isRoot || member.role === "editor");
+
+                return (
+                  <tr
+                    key={member.id}
+                    className="border-b border-slate-100 dark:border-slate-800/70"
+                  >
+                    <td className="py-3 pr-4 font-semibold text-slate-900 dark:text-white">
+                      {member.email}
+                    </td>
+                    <td className="py-3 pr-4">
+                      <RoleBadge role={member.role} />
+                    </td>
+                    <td className="py-3 pr-4 text-slate-500">
+                      {member.added_by || "system"}
+                    </td>
+                    <td className="py-3 pr-4 text-slate-500 whitespace-nowrap">
+                      {new Date(member.created_at).toLocaleDateString()}
+                    </td>
+                    <td className="py-3 text-right">
+                      {isImmutableRoot ? (
+                        <span className="text-[11px] text-amber-400">
+                          Immutable
+                        </span>
+                      ) : canModifyRow ? (
+                        <div className="inline-flex items-center gap-2">
+                          {isRoot && (
+                            <select
+                              disabled={busy}
+                              value={member.role}
+                              onChange={(e) =>
+                                handleChangeRole(
+                                  member,
+                                  e.target.value === "admin"
+                                    ? "admin"
+                                    : "editor"
+                                )
+                              }
+                              className="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2 py-1 text-[11px]"
+                            >
+                              <option value="editor">Editor</option>
+                              <option value="admin">Admin</option>
+                            </select>
+                          )}
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => handleRemoveAdmin(member)}
+                            className="rounded-lg border border-rose-500/40 p-1.5 text-rose-400 hover:bg-rose-500/10"
+                            title="Remove access"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="text-[11px] text-slate-500">
+                          Restricted
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* 2. Global 2FA On/Off Switch */}
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           {settings.require_2fa ? (
@@ -154,7 +481,7 @@ export function SecurityTab({
         </button>
       </div>
 
-      {/* TOTP Authenticator Management */}
+      {/* 3. TOTP Authenticator Management */}
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>

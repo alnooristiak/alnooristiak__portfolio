@@ -187,6 +187,15 @@ CREATE TABLE IF NOT EXISTS public.credentials (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- 12. Role-Based Admin Access Control & Team Management
+CREATE TABLE IF NOT EXISTS public.admin_users (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email TEXT NOT NULL UNIQUE,
+  role TEXT NOT NULL DEFAULT 'editor' CHECK (role IN ('root', 'admin', 'editor')),
+  added_by TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE INDEX IF NOT EXISTS idx_visitor_logs_visited_at ON public.visitor_logs (visited_at DESC);
 CREATE INDEX IF NOT EXISTS idx_visitor_logs_country ON public.visitor_logs (country);
 CREATE INDEX IF NOT EXISTS idx_gallery_images_category ON public.gallery_images (category);
@@ -235,6 +244,48 @@ DROP TRIGGER IF EXISTS trg_credentials_updated_at ON public.credentials;
 CREATE TRIGGER trg_credentials_updated_at BEFORE UPDATE ON public.credentials
 FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
+-- Immutable Root Admin Protection (alnooristiak@gmail.com)
+CREATE OR REPLACE FUNCTION public.protect_root_admin()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF LOWER(OLD.email) = 'alnooristiak@gmail.com' THEN
+    IF TG_OP = 'DELETE' THEN
+      RAISE EXCEPTION 'Root owner alnooristiak@gmail.com cannot be deleted.';
+    END IF;
+    IF LOWER(NEW.email) <> 'alnooristiak@gmail.com' OR NEW.role <> 'root' THEN
+      RAISE EXCEPTION 'Root owner alnooristiak@gmail.com email and role are immutable.';
+    END IF;
+  END IF;
+  IF TG_OP = 'DELETE' THEN
+    RETURN OLD;
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_protect_root_admin ON public.admin_users;
+CREATE TRIGGER trg_protect_root_admin
+BEFORE UPDATE OR DELETE ON public.admin_users
+FOR EACH ROW EXECUTE FUNCTION public.protect_root_admin();
+
+-- Security Definer Helper to Avoid Recursive RLS on admin_users
+CREATE OR REPLACE FUNCTION public.current_admin_role()
+RETURNS TEXT
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT CASE
+    WHEN LOWER(COALESCE(auth.jwt() ->> 'email', '')) = 'alnooristiak@gmail.com' THEN 'root'
+    ELSE (
+      SELECT role FROM public.admin_users
+      WHERE LOWER(email) = LOWER(COALESCE(auth.jwt() ->> 'email', ''))
+      LIMIT 1
+    )
+  END;
+$$;
+
 -- ============================================================================
 -- Row Level Security (RLS)
 -- ============================================================================
@@ -249,6 +300,7 @@ ALTER TABLE public.social_links ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.contact_messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.skill_categories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.credentials ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.admin_users ENABLE ROW LEVEL SECURITY;
 
 -- Public Read Policies for Portfolio Content
 CREATE POLICY "Public read site_settings" ON public.site_settings FOR SELECT USING (true);
@@ -275,6 +327,46 @@ CREATE POLICY "Public insert contact_messages" ON public.contact_messages FOR IN
 CREATE POLICY "Admin read contact_messages" ON public.contact_messages FOR SELECT TO authenticated USING (true);
 CREATE POLICY "Admin update contact_messages" ON public.contact_messages FOR UPDATE TO authenticated USING (true) WITH CHECK (true);
 CREATE POLICY "Admin delete contact_messages" ON public.contact_messages FOR DELETE TO authenticated USING (true);
+
+-- Admin Users RBAC Policies
+CREATE POLICY "Active admins read admin_users"
+ON public.admin_users FOR SELECT TO authenticated
+USING (public.current_admin_role() IN ('root', 'admin', 'editor'));
+
+CREATE POLICY "Root and admins insert non-root admin_users"
+ON public.admin_users FOR INSERT TO authenticated
+WITH CHECK (
+  public.current_admin_role() IN ('root', 'admin')
+  AND LOWER(email) <> 'alnooristiak@gmail.com'
+  AND (role = 'editor' OR public.current_admin_role() = 'root')
+);
+
+CREATE POLICY "Root and admins update non-root admin_users"
+ON public.admin_users FOR UPDATE TO authenticated
+USING (
+  LOWER(email) <> 'alnooristiak@gmail.com'
+  AND (
+    public.current_admin_role() = 'root'
+    OR (public.current_admin_role() = 'admin' AND role = 'editor')
+  )
+)
+WITH CHECK (
+  LOWER(email) <> 'alnooristiak@gmail.com'
+  AND (
+    public.current_admin_role() = 'root'
+    OR (public.current_admin_role() = 'admin' AND role = 'editor')
+  )
+);
+
+CREATE POLICY "Root and admins delete non-root admin_users"
+ON public.admin_users FOR DELETE TO authenticated
+USING (
+  LOWER(email) <> 'alnooristiak@gmail.com'
+  AND (
+    public.current_admin_role() = 'root'
+    OR (public.current_admin_role() = 'admin' AND role = 'editor')
+  )
+);
 
 -- Newsletter: Public insert, Admin read/delete
 CREATE POLICY "Public insert newsletter_subscribers" ON public.newsletter_subscribers FOR INSERT WITH CHECK (true);
@@ -499,3 +591,8 @@ FROM (VALUES
   ('leadership', 'Class Representative (CR), Dept. of CSE', 'Northern University Bangladesh', 'Jan 2026 – Present', 'Leadership', 5)
 ) AS v(kind, title, organization, period, highlight, sort_order)
 WHERE NOT EXISTS (SELECT 1 FROM public.credentials);
+
+-- Seed Immutable Root Owner
+INSERT INTO public.admin_users (email, role, added_by)
+VALUES ('alnooristiak@gmail.com', 'root', 'system')
+ON CONFLICT (email) DO UPDATE SET role = 'root';
