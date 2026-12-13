@@ -1,0 +1,352 @@
+-- ============================================================================
+-- Al Noor Istiak Portfolio — Supabase PostgreSQL Schema, RLS & Seed Data
+-- Run this script in Supabase Dashboard -> SQL Editor
+-- ============================================================================
+
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+
+-- 1. Site Settings (Singleton row id = 1)
+CREATE TABLE IF NOT EXISTS public.site_settings (
+  id INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  full_name TEXT NOT NULL DEFAULT 'Al Noor Istiak',
+  role_title TEXT NOT NULL DEFAULT 'Azure Big Data, Cloud, DevOps & MLOps Engineer',
+  tagline TEXT NOT NULL DEFAULT 'Architecting petabyte-scale lakehouses, zero-downtime Kubernetes control planes, and automated MLOps pipelines on Microsoft Azure.',
+  email TEXT NOT NULL DEFAULT 'contact@alnooristiak.dev',
+  location TEXT NOT NULL DEFAULT 'Dhaka, Bangladesh (Remote Worldwide)',
+  profile_image_url TEXT NOT NULL DEFAULT '',
+  profile_image_alt TEXT NOT NULL DEFAULT 'Al Noor Istiak - Azure Big Data, Cloud, DevOps & MLOps Engineer',
+  social_links JSONB NOT NULL DEFAULT '{
+    "linkedin": "https://www.linkedin.com/in/al-noor-istiak",
+    "github": "https://github.com/al-noor-istiak",
+    "figma": "https://www.figma.com/@alnooristiak",
+    "facebook": "https://www.facebook.com/alnooristiak",
+    "instagram": "https://www.instagram.com/alnooristiak",
+    "x": "https://x.com/alnooristiak"
+  }'::jsonb,
+  theme_config JSONB NOT NULL DEFAULT '{
+    "primaryColor": "#0078D4",
+    "accentColor": "#10B981",
+    "backgroundColor": "#090D16",
+    "surfaceColor": "#111827",
+    "defaultMode": "dark",
+    "sansFont": "Inter",
+    "monoFont": "JetBrains Mono"
+  }'::jsonb,
+  require_2fa BOOLEAN NOT NULL DEFAULT FALSE,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 2. Editable Rich Text CMS Sections (Tiptap HTML + JSON)
+CREATE TABLE IF NOT EXISTS public.cms_sections (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  section_key TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  content_html TEXT NOT NULL,
+  content_json JSONB,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 3. Interactive React Flow System Architecture & Data Pipeline Nodes
+CREATE TABLE IF NOT EXISTS public.pipeline_nodes (
+  id TEXT PRIMARY KEY,
+  label TEXT NOT NULL,
+  service_name TEXT NOT NULL,
+  category TEXT NOT NULL,
+  position_x DOUBLE PRECISION NOT NULL DEFAULT 0,
+  position_y DOUBLE PRECISION NOT NULL DEFAULT 0,
+  description_html TEXT NOT NULL,
+  metrics JSONB NOT NULL DEFAULT '[]'::jsonb,
+  code_snippet TEXT NOT NULL DEFAULT '',
+  code_language TEXT NOT NULL DEFAULT 'python',
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 4. Engineering Projects & Case Studies
+CREATE TABLE IF NOT EXISTS public.projects (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  summary_html TEXT NOT NULL,
+  architecture_stack TEXT[] NOT NULL DEFAULT '{}',
+  metrics_badge TEXT NOT NULL DEFAULT '',
+  repo_url TEXT NOT NULL DEFAULT '',
+  live_url TEXT NOT NULL DEFAULT '',
+  featured BOOLEAN NOT NULL DEFAULT TRUE,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 5. Photo & Lab Gallery (SEO-optimized with mandatory alt, caption, category)
+CREATE TABLE IF NOT EXISTS public.gallery_images (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug TEXT NOT NULL UNIQUE,
+  image_url TEXT NOT NULL,
+  storage_path TEXT NOT NULL DEFAULT '',
+  provider TEXT NOT NULL DEFAULT 'supabase' CHECK (provider IN ('supabase', 'cloudinary', 'external')),
+  title TEXT NOT NULL,
+  alt_text TEXT NOT NULL CHECK (char_length(trim(alt_text)) >= 3),
+  caption TEXT NOT NULL CHECK (char_length(trim(caption)) >= 3),
+  category TEXT NOT NULL CHECK (char_length(trim(category)) >= 2),
+  width INTEGER NOT NULL DEFAULT 1200,
+  height INTEGER NOT NULL DEFAULT 800,
+  is_profile_featured BOOLEAN NOT NULL DEFAULT FALSE,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 6. Newsletter Subscribers
+CREATE TABLE IF NOT EXISTS public.newsletter_subscribers (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL DEFAULT '',
+  source TEXT NOT NULL DEFAULT 'portfolio',
+  subscribed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 7. Lightweight Visitor Geolocation & Device Analytics
+CREATE TABLE IF NOT EXISTS public.visitor_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  path TEXT NOT NULL,
+  country TEXT NOT NULL DEFAULT 'Unknown',
+  city TEXT NOT NULL DEFAULT 'Unknown',
+  region TEXT NOT NULL DEFAULT '',
+  device_type TEXT NOT NULL DEFAULT 'desktop',
+  browser TEXT NOT NULL DEFAULT 'Unknown',
+  os TEXT NOT NULL DEFAULT 'Unknown',
+  referrer TEXT NOT NULL DEFAULT 'Direct',
+  ip_hash TEXT NOT NULL DEFAULT '',
+  visited_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_visitor_logs_visited_at ON public.visitor_logs (visited_at DESC);
+CREATE INDEX IF NOT EXISTS idx_visitor_logs_country ON public.visitor_logs (country);
+CREATE INDEX IF NOT EXISTS idx_gallery_images_category ON public.gallery_images (category);
+CREATE INDEX IF NOT EXISTS idx_cms_sections_key ON public.cms_sections (section_key);
+
+-- ============================================================================
+-- Updated-At Trigger
+-- ============================================================================
+CREATE OR REPLACE FUNCTION public.set_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = NOW();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_site_settings_updated_at ON public.site_settings;
+CREATE TRIGGER trg_site_settings_updated_at BEFORE UPDATE ON public.site_settings
+FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+DROP TRIGGER IF EXISTS trg_cms_sections_updated_at ON public.cms_sections;
+CREATE TRIGGER trg_cms_sections_updated_at BEFORE UPDATE ON public.cms_sections
+FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+DROP TRIGGER IF EXISTS trg_pipeline_nodes_updated_at ON public.pipeline_nodes;
+CREATE TRIGGER trg_pipeline_nodes_updated_at BEFORE UPDATE ON public.pipeline_nodes
+FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+DROP TRIGGER IF EXISTS trg_projects_updated_at ON public.projects;
+CREATE TRIGGER trg_projects_updated_at BEFORE UPDATE ON public.projects
+FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+DROP TRIGGER IF EXISTS trg_gallery_images_updated_at ON public.gallery_images;
+CREATE TRIGGER trg_gallery_images_updated_at BEFORE UPDATE ON public.gallery_images
+FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+-- ============================================================================
+-- Row Level Security (RLS)
+-- ============================================================================
+ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.cms_sections ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.pipeline_nodes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.gallery_images ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.newsletter_subscribers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.visitor_logs ENABLE ROW LEVEL SECURITY;
+
+-- Public Read Policies for Portfolio Content
+CREATE POLICY "Public read site_settings" ON public.site_settings FOR SELECT USING (true);
+CREATE POLICY "Public read cms_sections" ON public.cms_sections FOR SELECT USING (true);
+CREATE POLICY "Public read pipeline_nodes" ON public.pipeline_nodes FOR SELECT USING (true);
+CREATE POLICY "Public read projects" ON public.projects FOR SELECT USING (true);
+CREATE POLICY "Public read gallery_images" ON public.gallery_images FOR SELECT USING (true);
+
+-- Authenticated Admin Full Access on Portfolio Tables
+CREATE POLICY "Admin write site_settings" ON public.site_settings FOR ALL TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Admin write cms_sections" ON public.cms_sections FOR ALL TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Admin write pipeline_nodes" ON public.pipeline_nodes FOR ALL TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Admin write projects" ON public.projects FOR ALL TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Admin write gallery_images" ON public.gallery_images FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+-- Newsletter: Public insert, Admin read/delete
+CREATE POLICY "Public insert newsletter_subscribers" ON public.newsletter_subscribers FOR INSERT WITH CHECK (true);
+CREATE POLICY "Admin read newsletter_subscribers" ON public.newsletter_subscribers FOR SELECT TO authenticated USING (true);
+CREATE POLICY "Admin delete newsletter_subscribers" ON public.newsletter_subscribers FOR DELETE TO authenticated USING (true);
+
+-- Visitor Logs: Public/Edge insert (via anon or service role), Admin read
+CREATE POLICY "Public insert visitor_logs" ON public.visitor_logs FOR INSERT WITH CHECK (true);
+CREATE POLICY "Admin read visitor_logs" ON public.visitor_logs FOR SELECT TO authenticated USING (true);
+
+-- ============================================================================
+-- Supabase Storage Bucket for Portfolio Media
+-- ============================================================================
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('portfolio-media', 'portfolio-media', true)
+ON CONFLICT (id) DO NOTHING;
+
+CREATE POLICY "Public view portfolio-media"
+ON storage.objects FOR SELECT
+USING (bucket_id = 'portfolio-media');
+
+CREATE POLICY "Authenticated upload portfolio-media"
+ON storage.objects FOR INSERT TO authenticated
+WITH CHECK (bucket_id = 'portfolio-media');
+
+CREATE POLICY "Authenticated update portfolio-media"
+ON storage.objects FOR UPDATE TO authenticated
+USING (bucket_id = 'portfolio-media');
+
+CREATE POLICY "Authenticated delete portfolio-media"
+ON storage.objects FOR DELETE TO authenticated
+USING (bucket_id = 'portfolio-media');
+
+-- ============================================================================
+-- Seed Data
+-- ============================================================================
+INSERT INTO public.site_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO public.cms_sections (section_key, title, content_html, sort_order) VALUES
+(
+  'hero_bio',
+  'Control Plane Overview',
+  '<p>I am <strong>Al Noor Istiak</strong>, an <mark>Azure Big Data, Cloud, DevOps &amp; MLOps Engineer</mark> specializing in resilient Lakehouse architectures, Terraform-automated cloud infrastructure, and production ML serving pipelines.</p>',
+  1
+),
+(
+  'about_narrative',
+  'Engineering Telemetry & Architecture Philosophy',
+  '<p>My work bridges <u>distributed data engineering</u> and <u>cloud-native platform automation</u>. From orchestrating <strong>Azure Data Factory</strong> and <strong>Databricks Delta Lake</strong> jobs to enforcing GitOps via <strong>Azure DevOps</strong>, <strong>GitHub Actions</strong>, and <strong>Kubernetes (AKS)</strong>, every system is built with observability, cost-efficiency, and <em>zero-downtime</em> SLAs in mind.</p>',
+  2
+),
+(
+  'pipeline_summary',
+  'Medallion Lakehouse & MLOps Topology',
+  '<p>Click any node in the live topology below to inspect throughput SLAs, Azure resource configurations, and production PySpark / Terraform / MLflow snippets.</p>',
+  3
+),
+(
+  'contact_note',
+  'Deploy Collaboration Channel',
+  '<p>Open for <strong>Cloud Architecture Consulting</strong>, <strong>Big Data Platform Modernization</strong>, and <strong>MLOps Advisory</strong>. Subscribe to receive engineering write-ups or reach out directly.</p>',
+  4
+)
+ON CONFLICT (section_key) DO NOTHING;
+
+INSERT INTO public.pipeline_nodes (id, label, service_name, category, position_x, position_y, description_html, metrics, code_snippet, code_language, sort_order) VALUES
+(
+  'ingestion',
+  'Data Ingestion',
+  'Azure Event Hubs & Kafka',
+  'Streaming & CDC',
+  40,
+  120,
+  '<p>High-throughput telemetry &amp; CDC ingestion layer capturing IoT, transactional SQL, and application event streams with schema registry validation.</p>',
+  '[{"label":"Throughput","value":"1.4M events/min","status":"healthy"},{"label":"P99 Latency","value":"42 ms","status":"healthy"},{"label":"Partitions","value":"32","status":"info"}]'::jsonb,
+  E'from azure.eventhub import EventHubProducerClient, EventData\n\nproducer = EventHubProducerClient.from_connection_string(\n    conn_str=EVENTHUB_CONN, eventhub_name="telemetry-stream"\n)\nwith producer:\n    batch = producer.create_batch()\n    batch.add(EventData(\x27{"node":"aks-prod-01","cpu":0.42}\x27))\n    producer.send_batch(batch)',
+  'python',
+  1
+),
+(
+  'adf',
+  'Azure Data Factory',
+  'ADF Orchestration & IR',
+  'Control & ETL',
+  290,
+  120,
+  '<p>Metadata-driven ELT pipelines with Self-Hosted Integration Runtimes, dynamic parameterization, and automated retry policies.</p>',
+  '[{"label":"Daily Pipelines","value":"480+ runs","status":"healthy"},{"label":"Success SLA","value":"99.94%","status":"healthy"},{"label":"Avg Trigger","value":"1.2 s","status":"info"}]'::jsonb,
+  E'{\n  "name": "pl_ingest_bronze_delta",\n  "properties": {\n    "activities": [{\n      "name": "CopyToADLS_Gen2",\n      "type": "Copy",\n      "policy": { "retry": 3, "timeout": "0.01:00:00" }\n    }]\n  }\n}',
+  'json',
+  2
+),
+(
+  'adls',
+  'ADLS Gen2 Lakehouse',
+  'Azure Data Lake Storage Gen2',
+  'Medallion Storage',
+  540,
+  120,
+  '<p>Hierarchical namespace storage organized into <strong>Bronze / Silver / Gold</strong> Delta Lake zones with Z-Order clustering and lifecycle tiering.</p>',
+  '[{"label":"Managed Data","value":"185 TB","status":"info"},{"label":"Compression","value":"4.8x ZSTD","status":"healthy"},{"label":"Redundancy","value":"ZRS","status":"healthy"}]'::jsonb,
+  E'resource "azurerm_storage_data_lake_gen2_filesystem" "lakehouse" {\n  name               = "medallion-gold"\n  storage_account_id = azurerm_storage_account.adls.id\n  properties = {\n    tier = "hot-analytical"\n  }\n}',
+  'hcl',
+  3
+),
+(
+  'databricks',
+  'Azure Databricks',
+  'Spark + Unity Catalog',
+  'Distributed Compute',
+  790,
+  120,
+  '<p>Photon-accelerated PySpark transformations, Delta Live Tables (DLT), and fine-grained governance via Unity Catalog.</p>',
+  '[{"label":"Cluster Efficiency","value":"91.8%","status":"healthy"},{"label":"Batch Window","value":"11m 20s","status":"healthy"},{"label":"Photon Speedup","value":"3.6x","status":"info"}]'::jsonb,
+  E'import dlt\nfrom pyspark.sql import functions as F\n\n@dlt.table(comment="Cleaned Silver Telemetry")\n@dlt.expect_or_drop("valid_timestamp", "event_ts IS NOT NULL")\ndef silver_telemetry():\n    return dlt.read_stream("bronze_telemetry").withColumn("day", F.to_date("event_ts"))',
+  'python',
+  4
+),
+(
+  'mlops',
+  'MLOps & AKS Serving',
+  'Azure ML + MLflow + AKS',
+  'Model Lifecycle',
+  1040,
+  120,
+  '<p>Automated feature store hydration, MLflow experiment tracking, drift detection, and canary model deployment onto Azure Kubernetes Service.</p>',
+  '[{"label":"Inference P95","value":"18 ms","status":"healthy"},{"label":"Model Drift","value":"0.012 PSI","status":"healthy"},{"label":"Canary Rollout","value":"Blue/Green","status":"info"}]'::jsonb,
+  E'mlflow.set_tracking_uri("databricks")\nwith mlflow.start_run(run_name="churn-lgbm-prod"):\n    mlflow.log_metric("roc_auc", 0.948)\n    mlflow.lightgbm.log_model(model, "model", registered_model_name="prod.churn_v3")',
+  'python',
+  5
+)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO public.projects (slug, title, summary_html, architecture_stack, metrics_badge, repo_url, live_url, featured, sort_order) VALUES
+(
+  'azure-medallion-lakehouse-terraform',
+  'Enterprise Azure Medallion Lakehouse via Terraform',
+  '<p>Automated provisioning of <strong>ADLS Gen2</strong>, <strong>Azure Data Factory</strong>, and <strong>Databricks Unity Catalog</strong> across dev/stage/prod with Private Endpoints and Key Vault RBAC.</p>',
+  ARRAY['Azure', 'Terraform', 'Databricks', 'ADLS Gen2', 'ADF', 'Delta Lake'],
+  '62% Faster Provisioning',
+  'https://github.com/al-noor-istiak',
+  '',
+  TRUE,
+  1
+),
+(
+  'aks-mlops-canary-platform',
+  'Zero-Downtime MLOps Inference Platform on AKS',
+  '<p>End-to-end <strong>MLflow</strong> + <strong>Azure ML</strong> + <strong>ArgoCD</strong> pipeline with Prometheus/Grafana drift dashboards and automated canary traffic shifting.</p>',
+  ARRAY['AKS', 'MLflow', 'Prometheus', 'Grafana', 'ArgoCD', 'Python'],
+  '99.98% Inference SLA',
+  'https://github.com/al-noor-istiak',
+  '',
+  TRUE,
+  2
+),
+(
+  'realtime-kafka-eventhubs-cdc',
+  'Real-Time Event Hubs Streaming & Anomaly Engine',
+  '<p>Sub-second streaming ingestion from distributed transactional databases into <strong>Delta Live Tables</strong> with automated schema evolution and alerting.</p>',
+  ARRAY['Event Hubs', 'PySpark', 'Delta Live Tables', 'Kafka', 'Azure Monitor'],
+  '1.4M Events/Min',
+  'https://github.com/al-noor-istiak',
+  '',
+  TRUE,
+  3
+)
+ON CONFLICT (slug) DO NOTHING;

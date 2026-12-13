@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" fill="none">
+  <rect width="1200" height="750" fill="#090D16" />
+  <g opacity="0.16" stroke="#1E293B" stroke-width="1">
+    <path d="M0 150H1200M0 300H1200M0 450H1200M0 600H1200" />
+    <path d="M200 0V750M400 0V750M600 0V750M800 0V750M1000 0V750" />
+  </g>
+  <text x="64" y="84" fill="#38BDF8" font-family="ui-monospace, monospace" font-size="22" font-weight="700">AZURE MEDALLION LAKEHOUSE // TOPOLOGY</text>
+  <rect x="64" y="180" width="220" height="160" rx="14" fill="#111827" stroke="#0078D4" stroke-width="2.5" />
+  <text x="174" y="245" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, monospace" font-size="20" font-weight="700">ADF + EventHubs</text>
+  <text x="174" y="280" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="14">Streaming + CDC</text>
+  <path d="M284 260H364" stroke="#10B981" stroke-width="3" stroke-dasharray="6 6" />
+  <rect x="364" y="180" width="220" height="160" rx="14" fill="#111827" stroke="#38BDF8" stroke-width="2.5" />
+  <text x="474" y="245" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, monospace" font-size="20" font-weight="700">ADLS Gen2</text>
+  <text x="474" y="280" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="14">Bronze / Silver / Gold</text>
+  <path d="M584 260H664" stroke="#10B981" stroke-width="3" stroke-dasharray="6 6" />
+  <rect x="664" y="180" width="220" height="160" rx="14" fill="#111827" stroke="#F59E0B" stroke-width="2.5" />
+  <text x="774" y="245" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, monospace" font-size="20" font-weight="700">Databricks</text>
+  <text x="774" y="280" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="14">Photon + Unity Catalog</text>
+  <path d="M884 260H964" stroke="#10B981" stroke-width="3" stroke-dasharray="6 6" />
+  <rect x="964" y="180" width="172" height="160" rx="14" fill="#111827" stroke="#10B981" stroke-width="2.5" />
+  <text x="1050" y="245" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, monospace" font-size="20" font-weight="700">AKS MLOps</text>
+  <text x="1050" y="280" text-anchor="middle" fill="#10B981" font-family="ui-monospace, monospace" font-size="14">18ms P95 SLA</text>
+  <rect x="64" y="420" width="1072" height="220" rx="16" fill="#0B1220" stroke="#1E293B" stroke-width="2" />
+  <text x="96" y="472" fill="#10B981" font-family="ui-monospace, monospace" font-size="18">TERRAFORM + UNITY CATALOG + DELTA LIVE TABLES</text>
+  <text x="96" y="518" fill="#CBD5E1" font-family="ui-monospace, monospace" font-size="16">status: healthy | throughput: 1.4M events/min | storage: 185 TB ZSTD | drift: 0.012 PSI</text>
+  <rect x="96" y="554" width="300" height="44" rx="8" fill="#0078D4" opacity="0.2" stroke="#0078D4" />
+  <text x="246" y="582" text-anchor="middle" fill="#60A5FA" font-family="ui-monospace, monospace" font-size="15">AL NOOR ISTIAK LABS</text>
+</svg>

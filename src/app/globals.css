@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary-rgb: 0 120 212;
+  --color-accent-rgb: 16 185 129;
+  --color-bg-rgb: 9 13 22;
+  --color-surface-rgb: 17 24 39;
+  --color-panel-rgb: 17 24 39;
+  --color-border-rgb: 51 65 85;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.dark body {
+  background-color: rgb(var(--color-bg-rgb));
+  color: #f1f5f9;
+}
+
+html:not(.dark) body {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+/* Rich-text Tiptap output formatting */
+.cms-prose p {
+  margin-bottom: 0.75rem;
+  line-height: 1.7;
+}
+.cms-prose p:last-child {
+  margin-bottom: 0;
+}
+.cms-prose strong {
+  font-weight: 700;
+}
+.cms-prose em {
+  font-style: italic;
+}
+.cms-prose u {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cms-prose s {
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+.cms-prose mark {
+  background-color: rgb(var(--color-accent-rgb) / 0.22);
+  color: inherit;
+  padding: 0.08rem 0.35rem;
+  border-radius: 0.25rem;
+  border: 1px solid rgb(var(--color-accent-rgb) / 0.4);
+}
+.cms-prose a {
+  color: rgb(var(--color-primary-rgb));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cms-prose ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+.cms-prose ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Tiptap editor surface */
+.ProseMirror {
+  outline: none;
+  min-height: 140px;
+}
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #64748b;
+  pointer-events: none;
+  height: 0;
+}
+
+/* React Flow custom theme polish */
+.react-flow__attribution {
+  display: none;
+}

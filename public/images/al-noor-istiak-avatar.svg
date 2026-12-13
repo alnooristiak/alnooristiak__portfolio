@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090D16" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+    <linearGradient id="azure" x1="160" y1="120" x2="640" y2="680" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0078D4" />
+      <stop offset="100%" stop-color="#10B981" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" rx="48" fill="url(#bg)" />
+  <g opacity="0.18" stroke="#38BDF8" stroke-width="1">
+    <path d="M0 160H800M0 320H800M0 480H800M0 640H800" />
+    <path d="M160 0V800M320 0V800M480 0V800M640 0V800" />
+  </g>
+  <circle cx="400" cy="340" r="180" fill="#111827" stroke="url(#azure)" stroke-width="4" />
+  <circle cx="400" cy="285" r="56" fill="#1E293B" stroke="#38BDF8" stroke-width="3" />
+  <path d="M292 440C308 380 350 356 400 356C450 356 492 380 508 440" fill="#1E293B" stroke="#10B981" stroke-width="3" stroke-linecap="round" />
+  <rect x="140" y="575" width="520" height="120" rx="16" fill="#0B1220" stroke="#1E293B" stroke-width="2" />
+  <text x="400" y="625" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, monospace" font-size="30" font-weight="700">AL NOOR ISTIAK</text>
+  <text x="400" y="664" text-anchor="middle" fill="#10B981" font-family="ui-monospace, monospace" font-size="18">AZURE · BIG DATA · DEVOPS · MLOPS</text>
+</svg>

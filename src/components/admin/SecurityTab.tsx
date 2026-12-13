@@ -1,0 +1,250 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { KeyRound, ShieldAlert, ShieldCheck, Trash2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import type { SiteSettings } from "@/types/database";
+
+type TotpFactor = {
+  id: string;
+  friendly_name?: string;
+  status: string;
+};
+
+export function SecurityTab({
+  settings,
+  onSettingsChange,
+  onNotify,
+}: {
+  settings: SiteSettings;
+  onSettingsChange: (next: SiteSettings) => void;
+  onNotify: (msg: string, isError?: boolean) => void;
+}) {
+  const [factors, setFactors] = useState<TotpFactor[]>([]);
+  const [qrSvg, setQrSvg] = useState<string>("");
+  const [secret, setSecret] = useState<string>("");
+  const [pendingFactorId, setPendingFactorId] = useState<string>("");
+  const [verifyCode, setVerifyCode] = useState<string>("");
+  const [busy, setBusy] = useState(false);
+
+  const loadFactors = async () => {
+    const supabase = createClient();
+    const { data } = await supabase.auth.mfa.listFactors();
+    setFactors((data?.totp as TotpFactor[]) || []);
+  };
+
+  useEffect(() => {
+    loadFactors();
+  }, []);
+
+  const toggleRequire2FA = async () => {
+    const nextVal = !settings.require_2fa;
+    setBusy(true);
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("site_settings")
+      .upsert({ id: 1, require_2fa: nextVal });
+    setBusy(false);
+
+    if (error) {
+      onNotify(error.message, true);
+      return;
+    }
+
+    onSettingsChange({ ...settings, require_2fa: nextVal });
+    onNotify(
+      nextVal
+        ? "Two-Factor Authentication enforcement enabled."
+        : "Two-Factor Authentication enforcement turned OFF."
+    );
+  };
+
+  const startEnrollTotp = async () => {
+    setBusy(true);
+    const supabase = createClient();
+    const { data, error } = await supabase.auth.mfa.enroll({
+      factorType: "totp",
+      friendlyName: "Admin Authenticator",
+    });
+    setBusy(false);
+
+    if (error || !data) {
+      onNotify(error?.message || "Failed to start 2FA enrollment.", true);
+      return;
+    }
+
+    setPendingFactorId(data.id);
+    setQrSvg(data.totp.qr_code);
+    setSecret(data.totp.secret);
+  };
+
+  const verifyEnrollment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pendingFactorId) return;
+
+    setBusy(true);
+    const supabase = createClient();
+    const { error } = await supabase.auth.mfa.challengeAndVerify({
+      factorId: pendingFactorId,
+      code: verifyCode.trim(),
+    });
+    setBusy(false);
+
+    if (error) {
+      onNotify(error.message, true);
+      return;
+    }
+
+    setQrSvg("");
+    setSecret("");
+    setPendingFactorId("");
+    setVerifyCode("");
+    await loadFactors();
+    onNotify("Authenticator 2FA verified and activated!");
+  };
+
+  const unenrollFactor = async (id: string) => {
+    setBusy(true);
+    const supabase = createClient();
+    const { error } = await supabase.auth.mfa.unenroll({ factorId: id });
+    setBusy(false);
+
+    if (error) {
+      onNotify(error.message, true);
+      return;
+    }
+    await loadFactors();
+    onNotify("2FA factor removed.");
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Global 2FA On/Off Switch */}
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          {settings.require_2fa ? (
+            <ShieldCheck className="h-6 w-6 text-accent mt-0.5" />
+          ) : (
+            <ShieldAlert className="h-6 w-6 text-amber-400 mt-0.5" />
+          )}
+          <div>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Two-Factor Authentication (2FA) Switch
+            </h2>
+            <p className="font-mono text-xs text-slate-500 dark:text-slate-400 mt-1">
+              Toggle 2FA enforcement for Admin Control Plane sessions. Enroll a TOTP authenticator below when ON.
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          disabled={busy}
+          onClick={toggleRequire2FA}
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 font-mono text-xs font-semibold transition-colors ${
+            settings.require_2fa
+              ? "bg-accent text-slate-950"
+              : "border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200"
+          }`}
+        >
+          2FA Policy: {settings.require_2fa ? "ON" : "OFF"}
+        </button>
+      </div>
+
+      {/* TOTP Authenticator Management */}
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              TOTP Authenticator Devices
+            </h3>
+            <p className="font-mono text-xs text-slate-500">
+              Compatible with Google Authenticator, 1Password, Authy, and Microsoft Authenticator.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            disabled={busy}
+            onClick={startEnrollTotp}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 font-mono text-xs font-semibold text-white hover:opacity-90"
+          >
+            <KeyRound className="h-3.5 w-3.5" /> Enroll New Authenticator
+          </button>
+        </div>
+
+        {factors.length > 0 && (
+          <div className="space-y-2">
+            {factors.map((f) => (
+              <div
+                key={f.id}
+                className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 px-4 py-3 font-mono text-xs"
+              >
+                <div>
+                  <span className="font-semibold text-slate-900 dark:text-white">
+                    {f.friendly_name || "TOTP Factor"}
+                  </span>
+                  <span className="ml-2 rounded bg-accent/15 px-2 py-0.5 text-[10px] text-accent">
+                    {f.status}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => unenrollFactor(f.id)}
+                  className="inline-flex items-center gap-1 text-rose-400 hover:text-rose-300"
+                >
+                  <Trash2 className="h-3.5 w-3.5" /> Disable
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {qrSvg && (
+          <form
+            onSubmit={verifyEnrollment}
+            className="rounded-xl border border-primary/40 bg-slate-950 p-5 space-y-4 text-slate-100"
+          >
+            <div className="font-mono text-xs text-sky-300">
+              Scan this QR code with your authenticator app, then enter the 6-digit code:
+            </div>
+            <div className="flex flex-wrap items-center gap-6">
+              <div
+                className="rounded-xl bg-white p-3 w-44 h-44 flex items-center justify-center"
+                dangerouslySetInnerHTML={{ __html: qrSvg }}
+              />
+              <div className="space-y-3 flex-1 min-w-[220px]">
+                <div className="font-mono text-[11px] text-slate-400">
+                  Manual Setup Secret:
+                  <div className="mt-1 rounded bg-slate-900 px-3 py-1.5 text-emerald-300 select-all">
+                    {secret}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    required
+                    value={verifyCode}
+                    onChange={(e) => setVerifyCode(e.target.value)}
+                    placeholder="000000"
+                    className="w-36 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-center tracking-widest text-white"
+                  />
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="rounded-xl bg-accent px-4 py-2 font-mono text-xs font-semibold text-slate-950"
+                  >
+                    Verify &amp; Activate
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
