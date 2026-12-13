@@ -83,11 +83,16 @@ CREATE TABLE IF NOT EXISTS public.projects (
   metrics_badge TEXT NOT NULL DEFAULT '',
   repo_url TEXT NOT NULL DEFAULT '',
   live_url TEXT NOT NULL DEFAULT '',
+  cover_image_url TEXT NOT NULL DEFAULT '',
+  images JSONB NOT NULL DEFAULT '[]'::jsonb,
   featured BOOLEAN NOT NULL DEFAULT TRUE,
   sort_order INTEGER NOT NULL DEFAULT 0,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS cover_image_url TEXT NOT NULL DEFAULT '';
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS images JSONB NOT NULL DEFAULT '[]'::jsonb;
 
 -- 5. Photo & Lab Gallery (SEO-optimized with mandatory alt, caption, category)
 CREATE TABLE IF NOT EXISTS public.gallery_images (
@@ -341,7 +346,7 @@ INSERT INTO public.pipeline_nodes (id, label, service_name, category, position_x
 )
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO public.projects (slug, title, summary_html, architecture_stack, metrics_badge, repo_url, live_url, featured, sort_order) VALUES
+INSERT INTO public.projects (slug, title, summary_html, architecture_stack, metrics_badge, repo_url, live_url, cover_image_url, images, featured, sort_order) VALUES
 (
   'azure-medallion-lakehouse-terraform',
   'Enterprise Azure Medallion Lakehouse via Terraform',
@@ -350,6 +355,8 @@ INSERT INTO public.projects (slug, title, summary_html, architecture_stack, metr
   '62% Faster Provisioning',
   'https://github.com/al-noor-istiak',
   '',
+  '/images/lab-lakehouse-blueprint.svg',
+  '[{"url":"/images/lab-lakehouse-blueprint.svg","alt":"Azure Medallion Lakehouse Architecture Diagram"},{"url":"/images/lab-grafana-cluster.svg","alt":"Lakehouse Cluster Observability Metrics"}]'::jsonb,
   TRUE,
   1
 ),
@@ -361,6 +368,8 @@ INSERT INTO public.projects (slug, title, summary_html, architecture_stack, metr
   '99.98% Inference SLA',
   'https://github.com/al-noor-istiak',
   '',
+  '/images/lab-grafana-cluster.svg',
+  '[{"url":"/images/lab-grafana-cluster.svg","alt":"AKS MLOps Grafana Telemetry Dashboard"},{"url":"/images/lab-lakehouse-blueprint.svg","alt":"MLOps Feature Store Pipeline Topology"}]'::jsonb,
   TRUE,
   2
 ),
@@ -372,6 +381,8 @@ INSERT INTO public.projects (slug, title, summary_html, architecture_stack, metr
   '1.4M Events/Min',
   'https://github.com/al-noor-istiak',
   '',
+  '/images/lab-lakehouse-blueprint.svg',
+  '[{"url":"/images/lab-lakehouse-blueprint.svg","alt":"Event Hubs Streaming Delta Live Tables Flow"},{"url":"/images/lab-grafana-cluster.svg","alt":"Streaming Latency Monitoring Dashboard"}]'::jsonb,
   TRUE,
   3
 )

@@ -360,7 +360,7 @@ export function GalleryManagerTab({
   };
 
   const handleCopyShare = async (slug: string) => {
-    const url = `${window.location.origin}/#image-${slug}`;
+    const url = `${window.location.origin}/gallery#image-${slug}`;
     await navigator.clipboard.writeText(url);
     setCopiedSlug(slug);
     setTimeout(() => setCopiedSlug(null), 1800);
@@ -378,7 +378,7 @@ export function GalleryManagerTab({
             </h2>
           </div>
           <span className="inline-block rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 font-mono text-[11px] text-primary">
-            Appears in: Section 04 Portfolio Gallery &amp; Lightbox
+            Appears in: Dedicated `/gallery` Route &amp; Lightbox
           </span>
         </div>
 
@@ -421,7 +421,7 @@ export function GalleryManagerTab({
             </h2>
           </div>
           <span className="inline-block rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 font-mono text-[11px] text-primary">
-            Appears in: Section 04 Bento/Lab Gallery &amp; Google ImageGallery JSON-LD
+            Appears in: Dedicated `/gallery` Route &amp; Google ImageGallery JSON-LD
           </span>
         </div>
 

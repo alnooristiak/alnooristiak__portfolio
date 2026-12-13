@@ -78,6 +78,11 @@ export type PipelineNodeRecord = {
   updated_at?: string;
 };
 
+export type ProjectImage = {
+  url: string;
+  alt?: string;
+};
+
 export type ProjectRecord = {
   id: string;
   slug: string;
@@ -87,6 +92,8 @@ export type ProjectRecord = {
   metrics_badge: string;
   repo_url: string;
   live_url: string;
+  cover_image_url: string;
+  images: ProjectImage[];
   featured: boolean;
   sort_order: number;
   created_at?: string;

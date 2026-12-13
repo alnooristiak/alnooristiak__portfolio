@@ -123,7 +123,7 @@ export function buildStructuredData(
     name: `${settings.full_name} — Photo & Cloud Engineering Lab Gallery`,
     description:
       "Curated engineering photography, Azure architecture blueprints, and cloud lab setups by Al Noor Istiak.",
-    url: `${siteUrl}/#gallery`,
+    url: `${siteUrl}/gallery`,
     author: {
       "@id": `${siteUrl}/#person`,
     },

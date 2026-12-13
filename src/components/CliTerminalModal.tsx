@@ -128,7 +128,7 @@ export function CliTerminalModal({
     } else if (lower === "gallery") {
       lines = galleryImages.map(
         (g, idx) =>
-          `[${idx + 1}] (${g.category}) ${g.title} -> /#image-${g.slug}`
+          `[${idx + 1}] (${g.category}) ${g.title} -> /gallery#image-${g.slug}`
       );
     } else if (lower === "socials") {
       const active = socialLinks

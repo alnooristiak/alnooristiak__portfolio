@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { ControlPlaneHeader } from "@/components/ControlPlaneHeader";
 import { TelemetryHero } from "@/components/TelemetryHero";
 import { ProjectsGrid } from "@/components/ProjectsGrid";
-import { LabGallery } from "@/components/LabGallery";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { SocialIcon } from "@/components/SocialIcon";
 import type { PortfolioBundle } from "@/lib/data";
@@ -88,11 +88,6 @@ export function PortfolioShell({ data }: { data: PortfolioBundle }) {
 
         <ProjectsGrid projects={projects} />
 
-        <LabGallery
-          images={galleryImages}
-          galleryMode={settings.gallery_mode}
-        />
-
         <section id="contact" className="py-10">
           <div className="grid gap-6 lg:grid-cols-12 items-start">
             <div className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface/90 p-6 shadow-sm">
@@ -164,7 +159,15 @@ export function PortfolioShell({ data }: { data: PortfolioBundle }) {
               ))}
             </div>
           )}
-          <span>Press Ctrl+K for interactive CLI · Built on Next.js + Supabase</span>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/gallery"
+              className="hover:text-primary transition-colors"
+            >
+              Gallery
+            </Link>
+            <span>Press Ctrl+K for interactive CLI · Built on Next.js + Supabase</span>
+          </div>
         </div>
       </footer>
 

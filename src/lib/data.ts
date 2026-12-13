@@ -98,7 +98,11 @@ export async function getPortfolioData(): Promise<PortfolioBundle> {
 
     const projects: ProjectRecord[] =
       projectsRes.data && projectsRes.data.length > 0
-        ? projectsRes.data
+        ? projectsRes.data.map((p) => ({
+            ...p,
+            cover_image_url: p.cover_image_url || "",
+            images: Array.isArray(p.images) ? p.images : [],
+          }))
         : DEFAULT_PROJECTS;
 
     const galleryImages: GalleryImage[] =

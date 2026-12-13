@@ -53,9 +53,12 @@ export function ControlPlaneHeader({
           <a href="#projects" className="hover:text-primary transition-colors">
             03.workloads
           </a>
-          <a href="#gallery" className="hover:text-primary transition-colors">
+          <Link
+            href="/gallery"
+            className="hover:text-primary transition-colors"
+          >
             04.gallery
-          </a>
+          </Link>
           <a href="#contact" className="hover:text-primary transition-colors">
             05.uplink
           </a>
@@ -64,9 +67,7 @@ export function ControlPlaneHeader({
         <div className="flex items-center gap-2">
           {hasResume && (
             <a
-              href={resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/api/resume"
               download
               title={resumeLabel || "Download Resume (PDF)"}
               className="inline-flex items-center gap-1.5 rounded-lg border border-accent/40 bg-accent/10 px-2.5 py-1.5 font-mono text-xs font-medium text-accent hover:bg-accent/20 transition-colors"

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { FileText, FileUp, Plus, Save, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { TiptapEditor } from "@/components/admin/TiptapEditor";
+import { ProjectImagesEditor } from "@/components/admin/ProjectImagesEditor";
 import type {
   CmsSection,
   PipelineNodeRecord,
@@ -170,6 +171,8 @@ export function CmsTab({
           metrics_badge: proj.metrics_badge,
           repo_url: proj.repo_url,
           live_url: proj.live_url,
+          cover_image_url: proj.cover_image_url || "",
+          images: Array.isArray(proj.images) ? proj.images : [],
           featured: proj.featured,
           sort_order: proj.sort_order,
         },
@@ -217,6 +220,8 @@ export function CmsTab({
         metrics_badge: "99.95% SLA",
         repo_url: "https://github.com/al-noor-istiak",
         live_url: "",
+        cover_image_url: "",
+        images: [],
         featured: true,
         sort_order: idx,
       },
@@ -705,6 +710,26 @@ export function CmsTab({
                   )
                 )
               }
+            />
+
+            <ProjectImagesEditor
+              projectSlug={proj.slug}
+              images={proj.images || []}
+              coverImageUrl={proj.cover_image_url || ""}
+              onChange={(nextImages, nextCoverUrl) =>
+                onProjectsChange(
+                  projects.map((p) =>
+                    p.id === proj.id
+                      ? {
+                          ...p,
+                          images: nextImages,
+                          cover_image_url: nextCoverUrl,
+                        }
+                      : p
+                  )
+                )
+              }
+              onNotify={onNotify}
             />
           </div>
         ))}

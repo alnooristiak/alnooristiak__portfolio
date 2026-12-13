@@ -213,6 +213,17 @@ export const DEFAULT_PROJECTS: ProjectRecord[] = [
     metrics_badge: "62% Faster Provisioning",
     repo_url: "https://github.com/al-noor-istiak",
     live_url: "",
+    cover_image_url: "/images/lab-lakehouse-blueprint.svg",
+    images: [
+      {
+        url: "/images/lab-lakehouse-blueprint.svg",
+        alt: "Azure Medallion Lakehouse Architecture Diagram",
+      },
+      {
+        url: "/images/lab-grafana-cluster.svg",
+        alt: "Lakehouse Cluster Observability Metrics",
+      },
+    ],
     featured: true,
     sort_order: 1,
   },
@@ -226,6 +237,17 @@ export const DEFAULT_PROJECTS: ProjectRecord[] = [
     metrics_badge: "99.98% Inference SLA",
     repo_url: "https://github.com/al-noor-istiak",
     live_url: "",
+    cover_image_url: "/images/lab-grafana-cluster.svg",
+    images: [
+      {
+        url: "/images/lab-grafana-cluster.svg",
+        alt: "AKS MLOps Grafana Telemetry Dashboard",
+      },
+      {
+        url: "/images/lab-lakehouse-blueprint.svg",
+        alt: "MLOps Feature Store Pipeline Topology",
+      },
+    ],
     featured: true,
     sort_order: 2,
   },
@@ -239,6 +261,17 @@ export const DEFAULT_PROJECTS: ProjectRecord[] = [
     metrics_badge: "1.4M Events/Min",
     repo_url: "https://github.com/al-noor-istiak",
     live_url: "",
+    cover_image_url: "/images/lab-lakehouse-blueprint.svg",
+    images: [
+      {
+        url: "/images/lab-lakehouse-blueprint.svg",
+        alt: "Event Hubs Streaming Delta Live Tables Flow",
+      },
+      {
+        url: "/images/lab-grafana-cluster.svg",
+        alt: "Streaming Latency Monitoring Dashboard",
+      },
+    ],
     featured: true,
     sort_order: 3,
   },

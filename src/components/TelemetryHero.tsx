@@ -141,9 +141,7 @@ export function TelemetryHero({
                 settings.resume_url &&
                 settings.resume_url.trim().length > 0 && (
                   <a
-                    href={settings.resume_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href="/api/resume"
                     download
                     className="inline-flex items-center gap-1.5 rounded-lg border border-accent/50 bg-accent/15 px-3.5 py-1.5 font-mono text-xs font-semibold text-accent hover:bg-accent/25 transition-colors"
                   >
