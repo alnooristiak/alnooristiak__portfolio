@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { FileDown, Menu, Moon, ShieldCheck, Sun, Terminal, X } from "lucide-react";
+import { FileDown, Menu, Moon, Sun, Terminal, X } from "lucide-react";
 import { useThemeEngine } from "@/components/ThemeProvider";
 
 export function ControlPlaneHeader({
@@ -20,8 +20,10 @@ export function ControlPlaneHeader({
 }) {
   const { mode, toggleMode } = useThemeEngine();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const effectiveResumeUrl =
+    resumeUrl?.trim() || process.env.NEXT_PUBLIC_RESUME_URL?.trim() || "";
   const hasResume = Boolean(
-    showResume && resumeUrl && resumeUrl.trim().length > 0
+    showResume !== false && effectiveResumeUrl.length > 0
   );
 
   return (
@@ -108,15 +110,6 @@ export function ControlPlaneHeader({
             )}
           </button>
 
-          <Link
-            href="/admin"
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 font-mono text-xs text-slate-600 dark:text-slate-300 hover:border-primary hover:text-primary transition-colors"
-            title="Control Plane Admin CMS"
-          >
-            <ShieldCheck className="h-3.5 w-3.5" />
-            <span>Admin</span>
-          </Link>
-
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -188,13 +181,6 @@ export function ControlPlaneHeader({
           >
             05.uplink
           </a>
-          <Link
-            href="/admin"
-            onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-primary hover:bg-slate-100 dark:hover:bg-slate-900"
-          >
-            <ShieldCheck className="h-3.5 w-3.5" /> Admin Control Plane
-          </Link>
         </nav>
       )}
     </header>

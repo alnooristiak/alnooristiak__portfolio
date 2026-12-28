@@ -1,7 +1,7 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const MIDDLEWARE_FETCH_TIMEOUT_MS = 4500;
+const MIDDLEWARE_FETCH_TIMEOUT_MS = 3500;
 
 export function isMiddlewareSupabaseConfigured(): boolean {
   return Boolean(
@@ -42,7 +42,7 @@ export async function updateSession(request: NextRequest) {
   });
 
   if (!isMiddlewareSupabaseConfigured()) {
-    return { supabaseResponse, supabase: null, user: null, authError: false };
+    return { supabaseResponse, supabase: null, user: null, authTimedOut: false };
   }
 
   const supabase = createServerClient(
@@ -74,11 +74,22 @@ export async function updateSession(request: NextRequest) {
   );
 
   try {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    return { supabaseResponse, supabase, user, authError: false };
+    const authResult = await Promise.race([
+      supabase.auth.getUser(),
+      new Promise<never>((_, reject) =>
+        setTimeout(
+          () => reject(new Error("Middleware auth timeout")),
+          MIDDLEWARE_FETCH_TIMEOUT_MS
+        )
+      ),
+    ]);
+    return {
+      supabaseResponse,
+      supabase,
+      user: authResult.data.user,
+      authTimedOut: false,
+    };
   } catch {
-    return { supabaseResponse, supabase, user: null, authError: true };
+    return { supabaseResponse, supabase, user: null, authTimedOut: true };
   }
 }

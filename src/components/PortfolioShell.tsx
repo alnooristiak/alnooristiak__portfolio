@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ControlPlaneHeader } from "@/components/ControlPlaneHeader";
 import { TelemetryHero } from "@/components/TelemetryHero";
 import { ProjectsGrid } from "@/components/ProjectsGrid";
@@ -39,10 +40,16 @@ const CliTerminalModal = dynamic(
 );
 
 export function PortfolioShell({ data }: { data: PortfolioBundle }) {
+  const router = useRouter();
   const [cliOpen, setCliOpen] = useState(false);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        router.push("/admin");
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setCliOpen((prev) => !prev);
@@ -50,7 +57,7 @@ export function PortfolioShell({ data }: { data: PortfolioBundle }) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [router]);
 
   const {
     settings,
@@ -97,52 +104,49 @@ export function PortfolioShell({ data }: { data: PortfolioBundle }) {
 
         <CredentialsSection credentials={credentials} />
 
-        <section id="contact" className="py-10">
+        <section id="contact" className="py-10 space-y-6">
           <div className="grid gap-6 lg:grid-cols-12 items-start">
-            <div className="lg:col-span-4 min-w-0 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface/90 p-5 sm:p-6 shadow-sm space-y-5">
-              <div>
-                <p className="font-mono text-xs uppercase tracking-widest text-primary mb-2">
-                  // 05. Direct Uplink
-                </p>
-                <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                  {sections.contact_note?.title || "Deploy Collaboration Channel"}
-                </h2>
-                {sections.contact_note && (
-                  <div
-                    className="cms-prose mt-3 text-sm text-slate-600 dark:text-slate-300"
-                    dangerouslySetInnerHTML={{
-                      __html: sections.contact_note.content_html,
-                    }}
-                  />
-                )}
-                <div className="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800 font-mono text-xs space-y-1.5">
-                  <div>
-                    <span className="text-slate-500">EMAIL: </span>
-                    <a
-                      href={`mailto:${settings.email}`}
-                      className="text-primary hover:underline"
-                    >
-                      {settings.email}
-                    </a>
-                  </div>
-                  <div>
-                    <span className="text-slate-500">REGION: </span>
-                    <span className="text-slate-700 dark:text-slate-200">
-                      {settings.location}
-                    </span>
-                  </div>
+            <div className="lg:col-span-5 min-w-0 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-surface/90 p-5 sm:p-6 shadow-sm">
+              <p className="font-mono text-xs uppercase tracking-widest text-primary mb-2">
+                // 05. Direct Uplink
+              </p>
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                {sections.contact_note?.title || "Deploy Collaboration Channel"}
+              </h2>
+              {sections.contact_note && (
+                <div
+                  className="cms-prose mt-3 text-sm text-slate-600 dark:text-slate-300"
+                  dangerouslySetInnerHTML={{
+                    __html: sections.contact_note.content_html,
+                  }}
+                />
+              )}
+              <div className="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800 font-mono text-xs space-y-1.5">
+                <div>
+                  <span className="text-slate-500">EMAIL: </span>
+                  <a
+                    href={`mailto:${settings.email}`}
+                    className="text-primary hover:underline break-all"
+                  >
+                    {settings.email}
+                  </a>
                 </div>
-              </div>
-
-              <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
-                <NewsletterForm />
+                <div>
+                  <span className="text-slate-500">REGION: </span>
+                  <span className="text-slate-700 dark:text-slate-200">
+                    {settings.location}
+                  </span>
+                </div>
               </div>
             </div>
 
-            <div className="lg:col-span-8 min-w-0">
+            <div className="lg:col-span-7 min-w-0">
               <DirectMessageForm />
             </div>
           </div>
+
+          {/* Full-Width Horizontal Subscription Banner */}
+          <NewsletterForm />
         </section>
       </main>
 

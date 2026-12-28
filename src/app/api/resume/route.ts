@@ -37,9 +37,12 @@ function buildCleanResumeFilename(resumeUrl: string): string {
 
 export async function GET(request: Request) {
   const { settings } = await getPortfolioData();
-  const resumeUrl = settings.resume_url?.trim();
+  const resumeUrl =
+    settings.resume_url?.trim() ||
+    process.env.NEXT_PUBLIC_RESUME_URL?.trim() ||
+    "";
 
-  if (!settings.show_resume || !resumeUrl) {
+  if (settings.show_resume === false || !resumeUrl) {
     return NextResponse.json(
       { error: "Resume PDF is not currently published." },
       { status: 404 }

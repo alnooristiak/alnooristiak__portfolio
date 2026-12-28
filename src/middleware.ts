@@ -10,12 +10,18 @@ const PUBLIC_ADMIN_AUTH_ROUTES = new Set([
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Bypass Supabase network calls on public admin auth routes (no 504 on login/reset)
+  // Bypass Supabase network calls on /admin/login and password recovery routes
   if (PUBLIC_ADMIN_AUTH_ROUTES.has(pathname)) {
     return NextResponse.next({ request });
   }
 
-  const { supabaseResponse, supabase, user } = await updateSession(request);
+  const { supabaseResponse, supabase, user, authTimedOut } =
+    await updateSession(request);
+
+  // If auth timed out cleanly, fall back to Server Component verification instead of 504
+  if (authTimedOut) {
+    return supabaseResponse;
+  }
 
   if (supabase && !user) {
     const loginUrl = new URL("/admin/login", request.url);
@@ -23,16 +29,21 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // Enforce 2FA (AAL2) if enabled in site_settings or user has verified TOTP factors
+  // Enforce 2FA (AAL2) with bounded timeout when enabled
   if (supabase && user) {
     try {
-      const [{ data: aalData }, { data: settingsData }] = await Promise.all([
-        supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
-        supabase
-          .from("site_settings")
-          .select("require_2fa")
-          .eq("id", 1)
-          .maybeSingle(),
+      const [{ data: aalData }, { data: settingsData }] = await Promise.race([
+        Promise.all([
+          supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
+          supabase
+            .from("site_settings")
+            .select("require_2fa")
+            .eq("id", 1)
+            .maybeSingle(),
+        ]),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("MFA check timeout")), 3000)
+        ),
       ]);
 
       const needsMfa =

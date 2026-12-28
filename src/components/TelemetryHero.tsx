@@ -57,6 +57,14 @@ export function TelemetryHero({
     .filter((item) => item.is_active && item.url.trim().length > 0)
     .sort((a, b) => a.display_order - b.display_order);
 
+  const effectiveResumeUrl =
+    settings.resume_url?.trim() ||
+    process.env.NEXT_PUBLIC_RESUME_URL?.trim() ||
+    "";
+  const showResumeCta = Boolean(
+    settings.show_resume !== false && effectiveResumeUrl.length > 0
+  );
+
   return (
     <section id="overview" className="relative pt-6 pb-10 sm:pt-14 sm:pb-12">
       <div className="grid gap-5 sm:gap-6 lg:grid-cols-12">
@@ -116,7 +124,7 @@ export function TelemetryHero({
             </div>
           )}
 
-          {/* Social Links (rel="me" for Google Entity Verification) */}
+          {/* Row 1: Social Links (rel="me" for Google Entity Verification) */}
           <div className="mt-6 flex flex-wrap items-center gap-2.5">
             {activeSocials.map((social) => (
               <a
@@ -136,31 +144,33 @@ export function TelemetryHero({
                 <ExternalLink className="h-3 w-3 opacity-60" />
               </a>
             ))}
-            <div className="w-full sm:w-auto sm:ml-auto flex flex-wrap items-center gap-2 pt-1 sm:pt-0">
-              {settings.show_resume &&
-                settings.resume_url &&
-                settings.resume_url.trim().length > 0 && (
-                  <a
-                    href="/api/resume"
-                    download
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg border border-accent/50 bg-accent/15 px-3.5 py-2 sm:py-1.5 font-mono text-xs font-semibold text-accent hover:bg-accent/25 transition-colors"
-                  >
-                    <FileDown className="h-3.5 w-3.5 shrink-0" />
-                    {settings.resume_label || "Download Resume (PDF)"}
-                  </a>
-                )}
+          </div>
+
+          {/* Row 2: Action Buttons aligned together on the left */}
+          {(showResumeCta || onOpenCli) && (
+            <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800/80 flex flex-wrap items-center gap-3">
+              {showResumeCta && (
+                <a
+                  href="/api/resume"
+                  download
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg border border-accent/50 bg-accent/15 px-4 py-2 font-mono text-xs font-semibold text-accent hover:bg-accent/25 transition-colors"
+                >
+                  <FileDown className="h-3.5 w-3.5 shrink-0" />
+                  <span>{settings.resume_label || "Download Resume"}</span>
+                </a>
+              )}
               {onOpenCli && (
                 <button
                   type="button"
                   onClick={onOpenCli}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 sm:py-1.5 font-mono text-xs font-semibold text-white hover:opacity-90 transition-opacity"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 font-mono text-xs font-semibold text-white hover:opacity-90 transition-opacity"
                 >
                   <Terminal className="h-3.5 w-3.5 shrink-0" />
-                  Launch CLI (Ctrl+K)
+                  <span>Launch CLI (Ctrl+K)</span>
                 </button>
               )}
             </div>
-          </div>
+          )}
         </div>
 
         {/* Grafana Observability Side Panel */}
