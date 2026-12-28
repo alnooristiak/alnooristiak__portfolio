@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { getPortfolioData } from "@/lib/data";
 
 export const alt =
-  "Al Noor Istiak — Azure Big Data, Cloud, DevOps & MLOps Engineer";
+  "Al Noor Istiak Mahmud — Junior Data Engineer | Azure, PySpark, Databricks & Workflow Automation";
 export const size = {
   width: 1200,
   height: 630,
@@ -13,6 +13,10 @@ export default async function OpenGraphImage() {
   const { settings } = await getPortfolioData();
   const primary = settings.theme_config.primaryColor || "#0078D4";
   const accent = settings.theme_config.accentColor || "#10B981";
+  const displayName =
+    settings.full_name === "Al Noor Istiak"
+      ? "Al Noor Istiak Mahmud"
+      : settings.full_name;
 
   return new ImageResponse(
     (
@@ -54,10 +58,10 @@ export default async function OpenGraphImage() {
                 background: accent,
               }}
             />
-            <div>AZURE CLOUD CONTROL PLANE // ONLINE</div>
+            <div>AZURE CLOUD CONTROL PLANE // PORTFOLIO</div>
           </div>
           <div style={{ display: "flex", fontSize: "18px", color: "#94A3B8" }}>
-            Ctrl+K · CLI Telemetry
+            alnooristiak.vercel.app
           </div>
         </div>
 
@@ -65,27 +69,27 @@ export default async function OpenGraphImage() {
           <div
             style={{
               display: "flex",
-              fontSize: "64px",
+              fontSize: "60px",
               fontWeight: 800,
               lineHeight: 1.08,
             }}
           >
-            {settings.full_name}
+            {displayName}
           </div>
           <div
             style={{
               display: "flex",
-              fontSize: "30px",
+              fontSize: "28px",
               color: "#38BDF8",
               fontWeight: 600,
             }}
           >
-            {settings.role_title}
+            Junior Data Engineer | Azure, PySpark, Databricks &amp; Workflow Automation
           </div>
           <div
             style={{
               display: "flex",
-              fontSize: "22px",
+              fontSize: "21px",
               color: "#CBD5E1",
               maxWidth: "960px",
               lineHeight: 1.4,
@@ -98,23 +102,24 @@ export default async function OpenGraphImage() {
         <div
           style={{
             display: "flex",
-            gap: "16px",
-            fontSize: "18px",
+            gap: "14px",
+            fontSize: "17px",
             color: "#E2E8F0",
           }}
         >
           {[
-            "ADF & Event Hubs",
+            "Azure Data Factory",
+            "PySpark",
+            "Databricks",
+            "Delta Lake",
             "ADLS Gen2",
-            "Databricks Delta",
-            "AKS & MLOps",
-            "Terraform",
+            "Apps Script",
           ].map((chip) => (
             <div
               key={chip}
               style={{
                 display: "flex",
-                padding: "10px 18px",
+                padding: "10px 16px",
                 borderRadius: "8px",
                 background: "#111827",
                 border: "1px solid #1E293B",

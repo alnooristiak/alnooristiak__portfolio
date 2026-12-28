@@ -1,13 +1,14 @@
 import type {
   GalleryImage,
   SiteSettings,
+  SkillCategoryRecord,
   SocialLinkRecord,
 } from "@/types/database";
 
 export function getSiteUrl(): string {
   return (
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
-    "https://alnooristiak.dev"
+    "https://alnooristiak.vercel.app"
   );
 }
 
@@ -36,11 +37,17 @@ export function buildStructuredData(
   settings: SiteSettings,
   heroBioHtml: string,
   galleryImages: GalleryImage[],
-  socialLinks: SocialLinkRecord[] = []
+  socialLinks: SocialLinkRecord[] = [],
+  skillCategories: SkillCategoryRecord[] = []
 ) {
   const siteUrl = getSiteUrl();
   const activeDynamicUrls = socialLinks
-    .filter((item) => item.is_active && typeof item.url === "string" && item.url.trim().length > 0)
+    .filter(
+      (item) =>
+        item.is_active &&
+        typeof item.url === "string" &&
+        item.url.trim().length > 0
+    )
     .sort((a, b) => a.display_order - b.display_order)
     .map((item) => item.url.trim());
 
@@ -52,7 +59,10 @@ export function buildStructuredData(
         );
 
   const profileImages = galleryImages
-    .filter((img) => img.is_profile_featured || img.category.toLowerCase() === "profile")
+    .filter(
+      (img) =>
+        img.is_profile_featured || img.category.toLowerCase() === "profile"
+    )
     .map((img) => ({
       "@type": "ImageObject",
       url: toAbsoluteUrl(img.image_url),
@@ -68,16 +78,45 @@ export function buildStructuredData(
     ? toAbsoluteUrl(settings.profile_image_url)
     : profileImages[0]?.url || `${siteUrl}/opengraph-image`;
 
+  const dynamicSkills = skillCategories.flatMap((c) =>
+    c.skills.map((s) => s.name)
+  );
+  const knowsAbout = Array.from(
+    new Set([
+      "Microsoft Azure",
+      "Azure Data Factory",
+      "Azure Data Lake Storage Gen2",
+      "Azure Databricks",
+      "Delta Lake",
+      "PySpark",
+      "Unity Catalog",
+      "Big Data Engineering",
+      "DevOps",
+      "MLOps",
+      "Workflow Automation",
+      ...dynamicSkills,
+    ])
+  );
+
   const personSchema = {
     "@context": "https://schema.org",
     "@type": "Person",
     "@id": `${siteUrl}/#person`,
     name: settings.full_name,
-    alternateName: ["Al Noor Istiak", "Al-Noor Istiak", "Al Noor Istiak Mahmud"],
+    alternateName: [
+      "Al Noor Istiak",
+      "Al-Noor Istiak",
+      "Al Noor Istiak Mahmud",
+    ],
     jobTitle: settings.role_title,
     description: stripHtml(heroBioHtml) || settings.tagline,
     url: siteUrl,
     email: `mailto:${settings.email}`,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Dhaka",
+      addressCountry: "BD",
+    },
     image: [
       {
         "@type": "ImageObject",
@@ -88,20 +127,23 @@ export function buildStructuredData(
       ...profileImages,
     ],
     sameAs,
-    knowsAbout: [
-      "Microsoft Azure",
-      "Azure Data Factory",
-      "Azure Data Lake Storage Gen2",
-      "Azure Databricks",
-      "Delta Lake",
-      "Big Data Engineering",
-      "DevOps",
-      "MLOps",
-      "Kubernetes (AKS)",
-      "Terraform",
-      "Apache Spark",
-      "MLflow",
-    ],
+    knowsAbout,
+  };
+
+  const profilePageSchema = {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "@id": `${siteUrl}/#profilepage`,
+    url: siteUrl,
+    name: `${settings.full_name} — ${settings.role_title}`,
+    description: stripHtml(heroBioHtml) || settings.tagline,
+    dateModified: settings.updated_at || new Date().toISOString(),
+    mainEntity: {
+      "@id": `${siteUrl}/#person`,
+    },
+    isPartOf: {
+      "@id": `${siteUrl}/#website`,
+    },
   };
 
   const websiteSchema = {
@@ -122,7 +164,7 @@ export function buildStructuredData(
     "@id": `${siteUrl}/#gallery`,
     name: `${settings.full_name} — Photo & Cloud Engineering Lab Gallery`,
     description:
-      "Curated engineering photography, Azure architecture blueprints, and cloud lab setups by Al Noor Istiak.",
+      "Curated engineering photography, Azure architecture blueprints, and cloud lab setups by Al Noor Istiak Mahmud.",
     url: `${siteUrl}/gallery`,
     author: {
       "@id": `${siteUrl}/#person`,
@@ -144,5 +186,5 @@ export function buildStructuredData(
     })),
   };
 
-  return [personSchema, websiteSchema, imageGallerySchema];
+  return [personSchema, profilePageSchema, websiteSchema, imageGallerySchema];
 }

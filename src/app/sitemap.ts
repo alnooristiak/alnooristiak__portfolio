@@ -20,18 +20,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       images: imageUrls,
     },
     {
-      url: `${siteUrl}/#architecture`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${siteUrl}/#projects`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
       url: `${siteUrl}/gallery`,
       lastModified: now,
       changeFrequency: "weekly",
@@ -41,11 +29,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   for (const project of projects) {
+    const projectImages = [
+      ...(project.cover_image_url ? [toAbsoluteUrl(project.cover_image_url)] : []),
+      ...(Array.isArray(project.images)
+        ? project.images.map((img) => toAbsoluteUrl(img.url))
+        : []),
+    ].filter(Boolean);
+
     entries.push({
-      url: `${siteUrl}/#project-${project.slug}`,
+      url: `${siteUrl}/projects/${project.slug}`,
       lastModified: project.updated_at ? new Date(project.updated_at) : now,
       changeFrequency: "monthly",
-      priority: 0.75,
+      priority: 0.8,
+      ...(projectImages.length > 0
+        ? { images: Array.from(new Set(projectImages)) }
+        : {}),
     });
   }
 

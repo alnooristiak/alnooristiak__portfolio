@@ -2,15 +2,18 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
+  FileText,
   FolderGit2,
   Gauge,
   Images,
   X,
 } from "lucide-react";
+import { ProjectShareToolbar } from "@/components/ProjectShareToolbar";
 import type { ProjectImage, ProjectRecord } from "@/types/database";
 
 function getProjectImages(project: ProjectRecord): ProjectImage[] {
@@ -132,7 +135,12 @@ export function ProjectsGrid({ projects }: { projects: ProjectRecord[] }) {
                   </div>
 
                   <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                    {project.title}
+                    <Link
+                      href={`/projects/${project.slug}`}
+                      className="hover:text-primary transition-colors"
+                    >
+                      {project.title}
+                    </Link>
                   </h3>
 
                   <div
@@ -154,7 +162,14 @@ export function ProjectsGrid({ projects }: { projects: ProjectRecord[] }) {
                   ))}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-4 font-mono text-xs">
+                <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs">
+                  <Link
+                    href={`/projects/${project.slug}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-2.5 py-1 font-semibold text-white hover:opacity-90 transition-opacity"
+                  >
+                    <FileText className="h-3.5 w-3.5" />
+                    Case Study
+                  </Link>
                   {imgs.length > 0 && (
                     <button
                       type="button"
@@ -162,9 +177,14 @@ export function ProjectsGrid({ projects }: { projects: ProjectRecord[] }) {
                       className="inline-flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-2.5 py-1 text-primary hover:bg-primary/20 transition-colors"
                     >
                       <Images className="h-3.5 w-3.5" />
-                      View Screenshots ({imgs.length})
+                      Screenshots ({imgs.length})
                     </button>
                   )}
+                  <ProjectShareToolbar
+                    slug={project.slug}
+                    title={project.title}
+                    compact
+                  />
                   {project.repo_url && (
                     <a
                       href={project.repo_url}
@@ -172,7 +192,7 @@ export function ProjectsGrid({ projects }: { projects: ProjectRecord[] }) {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-primary hover:underline"
                     >
-                      Repository <ArrowUpRight className="h-3.5 w-3.5" />
+                      Repo <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
                   )}
                   {project.live_url && (
@@ -182,7 +202,7 @@ export function ProjectsGrid({ projects }: { projects: ProjectRecord[] }) {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-accent hover:underline"
                     >
-                      Live Telemetry <ArrowUpRight className="h-3.5 w-3.5" />
+                      Live <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
                   )}
                 </div>
